@@ -1,0 +1,22 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "not-found": {
+      "type": "not-found",
+      "settings": {
+        "heading": "Oops! Page not found",
+        "body": "The page you're looking for doesn't exist or has moved.",
+        "cta_label": "Return to Home"
+      }
+    }
+  },
+  "order": ["not-found"]
+}

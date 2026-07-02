@@ -1,0 +1,80 @@
+{%- comment -%}
+  Single cart-drawer line item.
+  Param: line_item (required) — a Shopify line_item object.
+{%- endcomment -%}
+
+{%- liquid
+  assign img = line_item.image
+-%}
+
+<li class="litpet-cart-item" data-line-key="{{ line_item.key }}" data-variant-id="{{ line_item.variant_id }}">
+  <a href="{{ line_item.url }}" class="litpet-cart-item__img" aria-label="{{ line_item.product.title }}">
+    {%- if img != blank -%}
+      {{ img | image_url: width: 200 | image_tag:
+        loading: 'lazy', width: 80, height: 80,
+        alt: line_item.product.title }}
+    {%- else -%}
+      <span class="litpet-cart-item__img-placeholder" aria-hidden="true"></span>
+    {%- endif -%}
+  </a>
+
+  <div class="litpet-cart-item__body">
+    <a href="{{ line_item.url }}" class="litpet-cart-item__title">{{ line_item.product.title }}</a>
+
+    {%- unless line_item.product.has_only_default_variant -%}
+      <p class="litpet-cart-item__variant">{{ line_item.variant.title }}</p>
+    {%- endunless -%}
+
+    {%- if line_item.selling_plan_allocation -%}
+      <p class="litpet-cart-item__plan">{{ line_item.selling_plan_allocation.selling_plan.name }}</p>
+    {%- endif -%}
+
+    <div class="litpet-cart-item__bottom">
+      <div class="litpet-qty" role="group" aria-label="Quantity">
+        <button
+          type="button"
+          class="litpet-qty__btn"
+          data-litpet-qty="decrement"
+          data-line-key="{{ line_item.key }}"
+          aria-label="Decrease quantity"
+          {% if line_item.quantity <= 1 %}aria-disabled="true"{% endif %}
+        >
+          {% render 'icon', icon: 'minus', size: 14 %}
+        </button>
+
+        <input
+          type="number"
+          class="litpet-qty__input"
+          name="updates[{{ line_item.key }}]"
+          value="{{ line_item.quantity }}"
+          min="0"
+          aria-label="Quantity for {{ line_item.product.title }}"
+          data-litpet-qty="input"
+          data-line-key="{{ line_item.key }}"
+        >
+
+        <button
+          type="button"
+          class="litpet-qty__btn"
+          data-litpet-qty="increment"
+          data-line-key="{{ line_item.key }}"
+          aria-label="Increase quantity"
+        >
+          {% render 'icon', icon: 'plus', size: 14 %}
+        </button>
+      </div>
+
+      <p class="litpet-cart-item__price">{{ line_item.final_line_price | money }}</p>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="litpet-cart-item__remove"
+    aria-label="Remove {{ line_item.product.title }} from cart"
+    data-litpet-cart-remove
+    data-line-key="{{ line_item.key }}"
+  >
+    {% render 'icon', icon: 'trash', size: 16 %}
+  </button>
+</li>

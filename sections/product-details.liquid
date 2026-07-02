@@ -1,0 +1,260 @@
+{%- liquid
+  assign product = product
+
+  assign trust_pillars_csv = section.settings.trust_pillars
+  assign trust_pillars = trust_pillars_csv | split: '||'
+
+  assign tab_titles_csv = section.settings.tab_titles
+  assign tab_titles = tab_titles_csv | split: '|'
+
+  assign about_paragraphs = product.metafields.litpet.about_paragraphs.value
+  assign benefits_list    = product.metafields.litpet.benefits.value
+  assign composition      = product.metafields.litpet.ingredient_composition
+  assign nutritional      = product.metafields.litpet.nutritional_additives.value
+  assign zootechnical     = product.metafields.litpet.zootechnical_additives.value
+  assign analytical       = product.metafields.litpet.analytical_constituents
+  assign tab_faqs         = product.metafields.litpet.tab_faqs.value
+  assign additional       = product.metafields.litpet.additional_info.value
+  assign disclaimer       = section.settings.disclaimer
+-%}
+
+<section class="litpet-section section-cream litpet-pdp-details" {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-pdp-details__inner">
+
+    <ul class="litpet-pdp-details__pillars">
+      {%- for label in trust_pillars -%}
+        {%- assign trimmed = label | strip -%}
+        {%- if trimmed != blank -%}
+          <li>
+            <span class="litpet-pdp-details__pillar-icon" aria-hidden="true">{% render 'icon', icon: 'check', size: 18 %}</span>
+            <span class="litpet-pdp-details__pillar-label">{{ trimmed }}</span>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+
+    <div class="litpet-pdp-details__accordion" data-litpet-pdp-accordion>
+
+      {%- comment -%} Tab 1 — About {%- endcomment -%}
+      <div class="litpet-pdp-details__item">
+        <button type="button" class="litpet-pdp-details__trigger" aria-expanded="true" data-litpet-pdp-tab>
+          <span>{{ tab_titles[0] | default: 'About This Product' }}</span>
+          {% render 'icon', icon: 'chevron-down', size: 18, classes: 'litpet-pdp-details__chevron' %}
+        </button>
+        <div class="litpet-pdp-details__panel" data-open="true">
+          {%- if about_paragraphs.size > 0 -%}
+            {%- for para in about_paragraphs -%}
+              <p>{% render 'render-inline-bold', text: para %}</p>
+            {%- endfor -%}
+          {%- else -%}
+            <p>Vet-formulated wellness support designed for everyday use. Made with 100% natural, traceable ingredients.</p>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- comment -%} Tab 2 — Benefits {%- endcomment -%}
+      <div class="litpet-pdp-details__item">
+        <button type="button" class="litpet-pdp-details__trigger" aria-expanded="false" data-litpet-pdp-tab>
+          <span>{{ tab_titles[1] | default: 'Benefits' }}</span>
+          {% render 'icon', icon: 'chevron-down', size: 18, classes: 'litpet-pdp-details__chevron' %}
+        </button>
+        <div class="litpet-pdp-details__panel" data-open="false">
+          {%- if benefits_list.size > 0 -%}
+            <ul class="litpet-pdp-details__check-list">
+              {%- for benefit in benefits_list -%}
+                <li>
+                  <span class="litpet-pdp-details__check" aria-hidden="true">{% render 'icon', icon: 'check', size: 16 %}</span>
+                  <span>{{ benefit }}</span>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- else -%}
+            <p class="litpet-muted">No benefits listed for this product yet.</p>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- comment -%} Tab 3 — Ingredients {%- endcomment -%}
+      <div class="litpet-pdp-details__item">
+        <button type="button" class="litpet-pdp-details__trigger" aria-expanded="false" data-litpet-pdp-tab>
+          <span>{{ tab_titles[2] | default: 'Ingredients' }}</span>
+          {% render 'icon', icon: 'chevron-down', size: 18, classes: 'litpet-pdp-details__chevron' %}
+        </button>
+        <div class="litpet-pdp-details__panel" data-open="false">
+          {%- if composition != blank -%}
+            <p><strong>COMPOSITION:</strong> {{ composition }}</p>
+          {%- endif -%}
+
+          {%- if nutritional.size > 0 -%}
+            <h4 class="litpet-pdp-details__h4">Nutritional Additives per kg:</h4>
+            <ul class="litpet-pdp-details__leader-list">
+              {%- for row in nutritional -%}
+                <li>
+                  <span>{{ row.name }}</span>
+                  <span class="litpet-pdp-details__leader" aria-hidden="true"></span>
+                  <span class="litpet-pdp-details__leader-value">{{ row.amount }}</span>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+
+          {%- if zootechnical.size > 0 -%}
+            <h4 class="litpet-pdp-details__h4">Zootechnical Additives per kg:</h4>
+            <ul class="litpet-pdp-details__leader-list">
+              {%- for row in zootechnical -%}
+                <li>
+                  <span>{{ row.name }}</span>
+                  <span class="litpet-pdp-details__leader" aria-hidden="true"></span>
+                  <span class="litpet-pdp-details__leader-value">{{ row.amount }}</span>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+
+          {%- if analytical != blank -%}
+            <p><strong>Analytical Constituents per kg (Guaranteed Analysis):</strong> {{ analytical }}</p>
+          {%- endif -%}
+
+          {%- if composition == blank and nutritional.size == 0 and analytical == blank -%}
+            <p class="litpet-muted">Full ingredient panel available on the product packaging.</p>
+          {%- endif -%}
+
+          {%- if disclaimer != blank -%}
+            <p class="litpet-pdp-details__disclaimer">{{ disclaimer }}</p>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- comment -%} Tab 4 — FAQ (per-product, not the full FAQ section) {%- endcomment -%}
+      <div class="litpet-pdp-details__item">
+        <button type="button" class="litpet-pdp-details__trigger" aria-expanded="false" data-litpet-pdp-tab>
+          <span>{{ tab_titles[3] | default: 'FAQ' }}</span>
+          {% render 'icon', icon: 'chevron-down', size: 18, classes: 'litpet-pdp-details__chevron' %}
+        </button>
+        <div class="litpet-pdp-details__panel" data-open="false">
+          {%- if tab_faqs.size > 0 -%}
+            {%- for faq in tab_faqs -%}
+              <h4 class="litpet-pdp-details__h4">{{ faq.q }}</h4>
+              <p>{{ faq.a }}</p>
+            {%- endfor -%}
+          {%- else -%}
+            <p class="litpet-muted">See the full FAQ below for help.</p>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- comment -%} Tab 5 — Additional Information {%- endcomment -%}
+      <div class="litpet-pdp-details__item">
+        <button type="button" class="litpet-pdp-details__trigger" aria-expanded="false" data-litpet-pdp-tab>
+          <span>{{ tab_titles[4] | default: 'Additional Information' }}</span>
+          {% render 'icon', icon: 'chevron-down', size: 18, classes: 'litpet-pdp-details__chevron' %}
+        </button>
+        <div class="litpet-pdp-details__panel" data-open="false">
+          {%- if additional.size > 0 -%}
+            {%- for para in additional -%}
+              <p>{% render 'render-inline-bold', text: para %}</p>
+            {%- endfor -%}
+          {%- else -%}
+            <p>Store in a cool, dry place away from direct sunlight. Keep out of reach of children. This product is a dietary supplement and should not replace a balanced diet or veterinary care.</p>
+          {%- endif -%}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-pdp-details__inner { max-width: 768px; margin-inline: auto; }
+.litpet-pdp-details__pillars {
+  list-style: none; margin: 0 0 var(--space-10); padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+@media (min-width: 640px) { .litpet-pdp-details__pillars { grid-template-columns: repeat(4, 1fr); } }
+.litpet-pdp-details__pillars li {
+  display: flex; align-items: flex-start; gap: var(--space-2);
+  font-size: var(--fs-small);
+}
+.litpet-pdp-details__pillar-icon { color: hsl(var(--primary)); flex-shrink: 0; margin-top: 2px; }
+.litpet-pdp-details__pillar-label { font-weight: var(--fw-medium); line-height: var(--lh-snug); }
+
+.litpet-pdp-details__item { border-bottom: 1px solid hsl(var(--border)); }
+.litpet-pdp-details__trigger {
+  display: flex; width: 100%;
+  align-items: center; justify-content: space-between;
+  padding: var(--space-4) 0;
+  background: transparent; border: 0; cursor: pointer;
+  font-family: var(--font-body);
+  font-weight: var(--fw-semibold);
+  font-size: 15px;
+  text-align: left;
+  color: hsl(var(--foreground));
+  transition: color var(--duration-base) var(--ease);
+}
+.litpet-pdp-details__trigger:hover { color: hsl(var(--primary)); }
+.litpet-pdp-details__chevron { transition: transform var(--duration-base) var(--ease); flex-shrink: 0; }
+.litpet-pdp-details__trigger[aria-expanded="true"] .litpet-pdp-details__chevron { transform: rotate(180deg); }
+
+.litpet-pdp-details__panel {
+  overflow: hidden;
+  max-height: 0;
+  padding-bottom: 0;
+  transition: max-height var(--duration-slow) var(--ease);
+}
+.litpet-pdp-details__panel[data-open="true"] { max-height: 5000px; padding-bottom: var(--space-4); }
+.litpet-pdp-details__panel > * { color: hsl(var(--muted-foreground)); line-height: var(--lh-loose); }
+.litpet-pdp-details__panel > *:first-child { padding-top: 0; }
+.litpet-pdp-details__panel > p { margin-bottom: var(--space-3); }
+.litpet-pdp-details__panel > h3,
+.litpet-pdp-details__panel > h4 { color: hsl(var(--foreground)); }
+.litpet-pdp-details__h4 { font-family: var(--font-body); font-size: 14px; font-weight: var(--fw-semibold); margin: var(--space-4) 0 var(--space-2); }
+
+.litpet-pdp-details__check-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.litpet-pdp-details__check-list li { display: flex; gap: var(--space-2); align-items: flex-start; }
+.litpet-pdp-details__check { color: hsl(var(--primary)); flex-shrink: 0; margin-top: 3px; }
+
+.litpet-pdp-details__leader-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.litpet-pdp-details__leader-list li {
+  display: flex; align-items: baseline; gap: var(--space-2);
+  font-size: var(--fs-small);
+}
+.litpet-pdp-details__leader {
+  flex: 1; height: 1px; align-self: end;
+  border-bottom: 1px dotted hsl(var(--muted-foreground) / 0.5);
+  transform: translateY(-3px);
+}
+.litpet-pdp-details__leader-value { font-weight: var(--fw-semibold); color: hsl(var(--foreground)); }
+
+.litpet-pdp-details__disclaimer { font-size: 12px; font-style: italic; }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Product details (tabs)",
+  "tag": "section",
+  "class": "section-product-details",
+  "settings": [
+    {
+      "type": "text",
+      "id": "trust_pillars",
+      "label": "Trust pillars (separator: ||)",
+      "default": "Science-Backed & Vet-Formulated||100% Natural, Premium Ingredients||Real Results, Trusted by Pet Owners||Ethical, Eco-Friendly, and UK-Made"
+    },
+    {
+      "type": "text",
+      "id": "tab_titles",
+      "label": "Tab titles (separator: |)",
+      "default": "About This Product|Benefits|Ingredients|FAQ|Additional Information"
+    },
+    {
+      "type": "textarea",
+      "id": "disclaimer",
+      "label": "Ingredients tab — disclaimer",
+      "default": "100% natural. No artificial flavours, fillers, or preservatives. UK-made. Veterinary formulated. Nutritionist recommended."
+    }
+  ],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

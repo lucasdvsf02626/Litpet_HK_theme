@@ -1,0 +1,262 @@
+{%- liquid
+  assign collection = collection
+  assign products_per_page = section.settings.products_per_page | default: 24
+  assign show_sort = section.settings.show_sort
+  assign show_pet_toggle = section.settings.show_pet_toggle
+  assign show_count = section.settings.show_count
+
+  # On the "All Products" page (/collections/all) show products in a fixed
+  # curated order to match litpet.co.uk. Other collections keep their own order.
+  assign is_all_products = false
+  if collection.handle == 'all'
+    assign is_all_products = true
+  endif
+  assign curated_handles = 'urinary-guard-meaty-mix,bone-boost-joints-care-meaty-mix,digest-well-meaty-mix-paste-for-cats-dogs,shine-coat-meaty-mix-paste-for-cats-dogs,pawsitive-calm-meaty-mix-paste-for-cats-dogs,immunopro-immunity-digestion-support-powder,cardioplus-heart-health-powder,pawsitive-powder-calming-stress-support-powder,body-balance-weight-and-wellness-support-powder' | split: ','
+
+  # Product count to display. For /collections/all it must reflect the curated
+  # set (duplicates are hidden), not the raw collection count.
+  assign displayed_count = collection.products_count
+  if is_all_products
+    assign displayed_count = 0
+    for handle in curated_handles
+      assign cp = all_products[handle]
+      if cp.id
+        assign displayed_count = displayed_count | plus: 1
+      endif
+    endfor
+    for product in collection.products
+      if curated_handles contains product.handle
+        continue
+      endif
+      if product.handle == 'shine-coat-meaty-mix-paste-for-cats-dogs-copy' or product.handle == 'flexiguard-mix-paste-for-cats-dogs'
+        continue
+      endif
+      assign displayed_count = displayed_count | plus: 1
+    endfor
+  endif
+-%}
+
+{%- paginate collection.products by products_per_page -%}
+  <section class="litpet-section litpet-collection-grid" id="products" {{ section.shopify_attributes }}>
+    <div class="litpet-container">
+
+      <div class="litpet-collection-grid__toolbar">
+        {%- if show_count -%}
+          <p class="litpet-small litpet-muted">
+            Showing <strong>{{ displayed_count }}</strong> product{% if displayed_count != 1 %}s{% endif %}
+          </p>
+        {%- endif -%}
+
+        {%- if show_pet_toggle -%}
+          <div class="litpet-pet-toggle" role="tablist" aria-label="Filter by pet" data-litpet-pet-toggle>
+            <button type="button" class="litpet-pet-toggle__btn is-active" data-pet="dog" role="tab" aria-selected="true">
+              {% render 'icon', icon: 'paw', size: 14 %} For Dogs
+            </button>
+            <button type="button" class="litpet-pet-toggle__btn" data-pet="cat" role="tab" aria-selected="false">
+              {% render 'icon', icon: 'paw', size: 14 %} For Cats
+            </button>
+          </div>
+        {%- endif -%}
+
+        {%- if show_sort -%}
+          <form method="get" class="litpet-collection-grid__sort">
+            <label class="litpet-sr-only" for="LitpetCollectionSort">Sort by</label>
+            <select id="LitpetCollectionSort" name="sort_by" onchange="this.form.submit()">
+              {%- assign sort_options = collection.sort_options -%}
+              {%- for option in sort_options -%}
+                <option value="{{ option.value }}" {% if collection.sort_by == option.value or collection.default_sort_by == option.value and collection.sort_by == blank %}selected{% endif %}>
+                  {{ option.name }}
+                </option>
+              {%- endfor -%}
+            </select>
+            {% render 'icon', icon: 'chevron-down', size: 14, classes: 'litpet-collection-grid__sort-chevron' %}
+          </form>
+        {%- endif -%}
+      </div>
+
+      {%- if collection.products.size > 0 -%}
+        <div class="litpet-collection-grid__items" data-litpet-collection-grid>
+          {%- if is_all_products -%}
+            {%- comment -%} Curated order for /collections/all (matches litpet.co.uk) {%- endcomment -%}
+            {%- for handle in curated_handles -%}
+              {%- assign curated_product = all_products[handle] -%}
+              {%- if curated_product.id -%}
+                <div class="litpet-collection-grid__item" data-pet-dog="true" data-pet-cat="true">
+                  {% render 'product-card', product: curated_product, show_desc: 'true' %}
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+
+            {%- comment -%} Append any other products not in the curated list; keep duplicates hidden {%- endcomment -%}
+            {%- for product in collection.products -%}
+              {%- if curated_handles contains product.handle -%}{%- continue -%}{%- endif -%}
+              {%- if product.handle == 'shine-coat-meaty-mix-paste-for-cats-dogs-copy' or product.handle == 'flexiguard-mix-paste-for-cats-dogs' -%}{%- continue -%}{%- endif -%}
+              <div class="litpet-collection-grid__item" data-pet-dog="true" data-pet-cat="true">
+                {% render 'product-card', product: product, show_desc: 'true' %}
+              </div>
+            {%- endfor -%}
+
+          {%- else -%}
+            {%- for product in collection.products -%}
+              {%- comment -%} Hide products from the React hiddenProducts.ts list {%- endcomment -%}
+              {%- if product.handle == 'shine-coat-meaty-mix-paste-for-cats-dogs' or product.handle == 'flexiguard-mix-paste-for-cats-dogs' -%}
+                {%- continue -%}
+              {%- endif -%}
+
+              {%- liquid
+                assign pet_tags = product.tags | join: ',' | downcase
+                assign suits_dog = false
+                assign suits_cat = false
+                if pet_tags contains 'pet:dog'
+                  assign suits_dog = true
+                endif
+                if pet_tags contains 'pet:cat'
+                  assign suits_cat = true
+                endif
+                # Default: show for both pets if no pet tags are present
+                if suits_dog == false and suits_cat == false
+                  assign suits_dog = true
+                  assign suits_cat = true
+                endif
+              -%}
+
+              <div class="litpet-collection-grid__item"
+                   data-pet-dog="{{ suits_dog }}"
+                   data-pet-cat="{{ suits_cat }}">
+                {% render 'product-card', product: product, show_desc: 'true' %}
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+
+        <p class="litpet-collection-grid__empty-pet" data-litpet-empty-pet hidden>
+          No products available for the selected pet yet.
+        </p>
+
+        {%- if paginate.pages > 1 -%}
+          <nav class="litpet-pagination" aria-label="Pagination">
+            {%- if paginate.previous -%}
+              <a href="{{ paginate.previous.url }}" class="litpet-pagination__link" rel="prev">← Prev</a>
+            {%- endif -%}
+            {%- for part in paginate.parts -%}
+              {%- if part.is_link -%}
+                <a href="{{ part.url }}" class="litpet-pagination__link">{{ part.title }}</a>
+              {%- else -%}
+                <span class="litpet-pagination__link is-current" aria-current="page">{{ part.title }}</span>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if paginate.next -%}
+              <a href="{{ paginate.next.url }}" class="litpet-pagination__link" rel="next">Next →</a>
+            {%- endif -%}
+          </nav>
+        {%- endif -%}
+      {%- else -%}
+        <p class="litpet-center litpet-muted">No products available right now. Please check back soon.</p>
+      {%- endif -%}
+
+    </div>
+  </section>
+{%- endpaginate -%}
+
+{%- stylesheet -%}
+.litpet-collection-grid__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-6);
+}
+.litpet-collection-grid__items {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+@media (min-width: 640px) { .litpet-collection-grid__items { grid-template-columns: repeat(2, 1fr); gap: var(--space-5); } }
+@media (min-width: 1024px) { .litpet-collection-grid__items { grid-template-columns: repeat(3, 1fr); gap: var(--space-6); } }
+.litpet-collection-grid__item { display: contents; }
+
+.litpet-collection-grid__sort { position: relative; display: inline-flex; align-items: center; }
+.litpet-collection-grid__sort select {
+  padding: var(--space-2) var(--space-8) var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: var(--fs-small);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  appearance: none;
+}
+.litpet-collection-grid__sort-chevron { position: absolute; right: var(--space-2); pointer-events: none; }
+
+/* Pet toggle */
+.litpet-pet-toggle {
+  display: inline-flex;
+  background-color: hsl(var(--card));
+  border-radius: var(--radius-pill);
+  padding: 4px;
+  gap: 4px;
+}
+.litpet-pet-toggle__btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: hsl(var(--foreground));
+  transition: background-color var(--duration-base) var(--ease), color var(--duration-base) var(--ease);
+}
+.litpet-pet-toggle__btn.is-active {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.litpet-collection-grid__empty-pet {
+  text-align: center;
+  color: hsl(var(--muted-foreground));
+  padding: var(--space-12) var(--space-4);
+}
+
+.litpet-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-10);
+  flex-wrap: wrap;
+}
+.litpet-pagination__link {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 36px; height: 36px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-small);
+  text-decoration: none;
+  color: hsl(var(--foreground));
+  transition: background-color var(--duration-base) var(--ease);
+}
+.litpet-pagination__link:hover { background-color: hsl(var(--card)); }
+.litpet-pagination__link.is-current { background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-weight: var(--fw-semibold); }
+
+/* Hide items that don't match the active pet toggle */
+[data-pet-active="dog"] .litpet-collection-grid__items > [data-pet-dog="false"] { display: none; }
+[data-pet-active="cat"] .litpet-collection-grid__items > [data-pet-cat="false"] { display: none; }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Collection grid",
+  "tag": "section",
+  "class": "section-collection-grid",
+  "settings": [
+    { "type": "range", "id": "products_per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 24 },
+    { "type": "checkbox", "id": "show_count", "label": "Show product count",     "default": true },
+    { "type": "checkbox", "id": "show_sort",  "label": "Show sort dropdown",     "default": true },
+    { "type": "checkbox", "id": "show_pet_toggle", "label": "Show Dog/Cat toggle", "default": false }
+  ],
+  "enabled_on": { "templates": ["collection"] }
+}
+{% endschema %}

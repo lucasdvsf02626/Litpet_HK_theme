@@ -1,0 +1,10 @@
+[
+  { "name": "British Vogue",           "image": "awards-british-vogue.webp",          "alt": "Featured in British Vogue" },
+  { "name": "PetQuip",                 "image": "awards-petquip.webp",                "alt": "PetQuip" },
+  { "name": "Pet Industry Federation", "image": "awards-pif.webp",                    "alt": "Pet Industry Federation member" },
+  { "name": "Pet Product Marketing",   "image": "awards-pet-product-marketing.webp",  "alt": "Pet Product Marketing" },
+  { "name": "The Pet Gazette",         "image": "awards-pet-gazette.webp",            "alt": "The Pet Gazette" },
+  { "name": "PATS 2025",               "image": "awards-pats-2025.webp",              "alt": "PATS 2025" },
+  { "name": "GlobalPETS",              "image": "awards-globalpets.webp",             "alt": "GlobalPETS" },
+  { "name": "PBW News",                "image": "awards-pbw-news.webp",               "alt": "PBW News" }
+]

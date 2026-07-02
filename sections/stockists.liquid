@@ -1,0 +1,258 @@
+{%- liquid
+  assign heading   = section.settings.heading | default: 'Our Stockists'
+  assign intro     = section.settings.intro
+
+  assign cta_url = section.settings.cta_url
+  if cta_url == blank
+    assign cta_url = pages.contact.url | default: '/pages/contact'
+  endif
+
+  comment
+    Unique region labels, first-seen order preserved (split | uniq).
+    Delimiter ~~ avoids clashing with commas inside a region name.
+  endcomment
+  assign regions_raw = ''
+  for block in section.blocks
+    assign regions_raw = regions_raw | append: block.settings.region | append: '~~'
+  endfor
+  assign region_list = regions_raw | split: '~~' | uniq
+-%}
+
+<section class="litpet-section litpet-stockists" data-litpet-stockists {{ section.shopify_attributes }}>
+  <div class="litpet-container">
+
+    <header class="litpet-stockists__head litpet-center">
+      <h1 class="litpet-h2">{{ heading }}</h1>
+      {%- if intro != blank -%}
+        <div class="litpet-stockists__intro litpet-muted">{{ intro }}</div>
+      {%- endif -%}
+    </header>
+
+    {%- if section.blocks.size > 0 -%}
+
+      {%- if region_list.size > 1 -%}
+        <div class="litpet-stockists__filter" data-litpet-stockists-filter role="group" aria-label="Filter stockists by region">
+          <button type="button" class="litpet-stockists__filter-btn is-active" data-region="all" aria-pressed="true">All</button>
+          {%- for region in region_list -%}
+            {%- if region == blank -%}{%- continue -%}{%- endif -%}
+            <button type="button" class="litpet-stockists__filter-btn" data-region="{{ region | handle }}" aria-pressed="false">{{ region }}</button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      <div class="litpet-stockists__groups" data-litpet-stockists-groups>
+        {%- for region in region_list -%}
+          {%- if region == blank -%}{%- continue -%}{%- endif -%}
+
+          {%- assign region_count = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.settings.region == region -%}{%- assign region_count = region_count | plus: 1 -%}{%- endif -%}
+          {%- endfor -%}
+
+          <div class="litpet-stockists__group" data-region="{{ region | handle }}">
+            <h2 class="litpet-stockists__region">
+              {{ region }}<span class="litpet-stockists__count">{{ region_count }}</span>
+            </h2>
+
+            <div class="litpet-stockists__grid">
+              {%- for block in section.blocks -%}
+                {%- if block.settings.region != region -%}{%- continue -%}{%- endif -%}
+                <article class="litpet-stockists__card" {{ block.shopify_attributes }}>
+                  <div class="litpet-stockists__card-media">
+                    {%- if block.settings.image != blank -%}
+                      {{ block.settings.image | image_url: width: 600 | image_tag:
+                        loading: 'lazy',
+                        widths: '300, 460, 600',
+                        sizes: '(min-width: 1024px) 360px, (min-width: 640px) 45vw, 100vw',
+                        alt: block.settings.name,
+                        class: 'litpet-stockists__img' }}
+                    {%- else -%}
+                      <span class="litpet-stockists__img-placeholder" aria-hidden="true">
+                        {% render 'icon', icon: 'paw', size: 32 %}
+                      </span>
+                    {%- endif -%}
+                  </div>
+
+                  <div class="litpet-stockists__card-body">
+                    {%- if block.settings.name != blank -%}
+                      <h3 class="litpet-stockists__name">{{ block.settings.name }}</h3>
+                    {%- endif -%}
+
+                    {%- if block.settings.address != blank -%}
+                      <p class="litpet-stockists__address">{{ block.settings.address | strip | escape | newline_to_br }}</p>
+                    {%- endif -%}
+
+                    {%- if block.settings.phone != blank -%}
+                      {%- assign tel = block.settings.phone | strip | remove: ' ' -%}
+                      <p class="litpet-stockists__phone">
+                        <a href="tel:{{ tel }}">{{ block.settings.phone }}</a>
+                      </p>
+                    {%- endif -%}
+
+                    {%- if block.settings.website_url != blank -%}
+                      <a class="litpet-stockists__link" href="{{ block.settings.website_url }}" target="_blank" rel="noopener">
+                        {{ block.settings.website_label | default: 'Visit website' }}
+                        {% render 'icon', icon: 'arrow-right', size: 14 %}
+                      </a>
+                    {%- endif -%}
+                  </div>
+                </article>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+
+    {%- else -%}
+      <p class="litpet-center litpet-muted">Stockists will appear here soon. Add stockist blocks in the theme editor.</p>
+    {%- endif -%}
+
+    {%- if section.settings.show_cta -%}
+      <div class="litpet-stockists__cta litpet-center">
+        {%- if section.settings.cta_heading != blank -%}
+          <h2 class="litpet-h3">{{ section.settings.cta_heading }}</h2>
+        {%- endif -%}
+        {%- if section.settings.cta_text != blank -%}
+          <p class="litpet-muted litpet-stockists__cta-text">{{ section.settings.cta_text }}</p>
+        {%- endif -%}
+        <a href="{{ cta_url }}" class="litpet-btn litpet-btn-primary litpet-btn-pill">{{ section.settings.cta_label | default: 'Get in touch' }}</a>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-stockists__head { margin-bottom: var(--space-8); }
+.litpet-stockists__intro { max-width: 60ch; margin-inline: auto; margin-top: var(--space-3); }
+
+.litpet-stockists__filter {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-8);
+}
+.litpet-stockists__filter-btn {
+  font: inherit;
+  font-size: var(--fs-small);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-pill);
+  background-color: var(--color-white);
+  color: hsl(var(--foreground));
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
+}
+.litpet-stockists__filter-btn:hover { border-color: hsl(var(--primary)); color: hsl(var(--primary)); }
+.litpet-stockists__filter-btn.is-active {
+  background-color: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+  color: var(--color-white);
+}
+
+.litpet-stockists__group + .litpet-stockists__group { margin-top: var(--space-10); }
+.litpet-stockists__region {
+  display: flex; align-items: baseline; gap: var(--space-2);
+  font-size: var(--fs-h4, 1.25rem);
+  margin: 0 0 var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid hsl(var(--border));
+}
+.litpet-stockists__count {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: hsl(var(--muted-foreground));
+}
+.litpet-stockists__count::before { content: '('; }
+.litpet-stockists__count::after  { content: ')'; }
+
+.litpet-stockists__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+@media (min-width: 640px)  { .litpet-stockists__grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-6); } }
+@media (min-width: 1024px) { .litpet-stockists__grid { grid-template-columns: repeat(3, 1fr); } }
+
+.litpet-stockists__card {
+  display: flex; flex-direction: column;
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.litpet-stockists__card-media { aspect-ratio: 16 / 10; background-color: hsl(var(--warm-gray-bg) / 0.6); }
+.litpet-stockists__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.litpet-stockists__img-placeholder {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+  color: hsl(var(--primary) / 0.4);
+}
+.litpet-stockists__card-body { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+@media (min-width: 640px) { .litpet-stockists__card-body { padding: var(--space-5); } }
+.litpet-stockists__name { margin: 0; font-size: 1rem; font-weight: var(--fw-bold); }
+.litpet-stockists__address { margin: 0; font-size: var(--fs-small); color: hsl(var(--muted-foreground)); line-height: var(--lh-loose); }
+.litpet-stockists__phone { margin: 0; font-size: var(--fs-small); }
+.litpet-stockists__phone a { color: hsl(var(--foreground)); }
+.litpet-stockists__phone a:hover { color: hsl(var(--primary)); }
+.litpet-stockists__link {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-top: auto;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: hsl(var(--primary));
+}
+.litpet-stockists__link:hover { text-decoration: underline; }
+
+.litpet-stockists__cta {
+  margin-top: var(--space-12);
+  padding-top: var(--space-8);
+  border-top: 1px solid hsl(var(--border));
+}
+.litpet-stockists__cta-text { max-width: 50ch; margin-inline: auto; margin-bottom: var(--space-5); }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Stockists",
+  "tag": "section",
+  "class": "section-stockists",
+  "max_blocks": 50,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Our Stockists" },
+    { "type": "richtext", "id": "intro", "label": "Intro text", "default": "<p>Find LitPet at trusted pet retailers and clinics near you.</p>" },
+    { "type": "header", "content": "Become a stockist (CTA)" },
+    { "type": "checkbox", "id": "show_cta", "label": "Show CTA", "default": true },
+    { "type": "text", "id": "cta_heading", "label": "CTA heading", "default": "Become a stockist" },
+    { "type": "textarea", "id": "cta_text", "label": "CTA text", "default": "Interested in stocking LitPet in your shop or clinic? We'd love to hear from you." },
+    { "type": "text", "id": "cta_label", "label": "CTA button label", "default": "Get in touch" },
+    { "type": "url", "id": "cta_url", "label": "CTA button link", "info": "Defaults to your contact page if left blank." }
+  ],
+  "blocks": [
+    {
+      "type": "stockist",
+      "name": "Stockist",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Stockist name" },
+        { "type": "text", "id": "region", "label": "Region", "info": "Stockists are grouped under this label, e.g. England, Scotland, Wales, Online." },
+        { "type": "image_picker", "id": "image", "label": "Photo (optional)" },
+        { "type": "textarea", "id": "address", "label": "Address" },
+        { "type": "text", "id": "phone", "label": "Phone" },
+        { "type": "url", "id": "website_url", "label": "Website link" },
+        { "type": "text", "id": "website_label", "label": "Website link label", "default": "Visit website" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Stockists",
+      "blocks": [
+        { "type": "stockist", "settings": { "name": "Paws & Whiskers Pet Store", "region": "England", "address": "14 High Street\nBristol BS1 2AB", "phone": "0117 000 0000", "website_url": "https://example.com", "website_label": "Visit website" } },
+        { "type": "stockist", "settings": { "name": "The Pet Pantry", "region": "England", "address": "8 Market Square\nLeeds LS1 5DR", "phone": "0113 000 0000", "website_url": "https://example.com", "website_label": "Visit website" } },
+        { "type": "stockist", "settings": { "name": "Highland Pet Supplies", "region": "Scotland", "address": "22 Castle Road\nEdinburgh EH1 2NG", "phone": "0131 000 0000", "website_url": "https://example.com", "website_label": "Visit website" } },
+        { "type": "stockist", "settings": { "name": "LitPet on Amazon UK", "region": "Online", "address": "Available for nationwide delivery", "website_url": "https://example.com", "website_label": "Shop online" } }
+      ]
+    }
+  ],
+  "enabled_on": { "templates": ["page"] }
+}
+{% endschema %}

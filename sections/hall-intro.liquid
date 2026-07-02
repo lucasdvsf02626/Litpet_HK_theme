@@ -1,0 +1,71 @@
+{%- liquid
+  assign logo_url = ''
+  if section.settings.logo != blank
+    assign logo_url = section.settings.logo | image_url: width: 600
+  elsif section.settings.logo_asset != blank
+    assign logo_url = section.settings.logo_asset | asset_url
+  endif
+
+  assign in1_url = ''
+  if section.settings.inline_1 != blank
+    assign in1_url = section.settings.inline_1 | image_url: width: 240
+  elsif section.settings.inline_1_asset != blank
+    assign in1_url = section.settings.inline_1_asset | asset_url
+  endif
+
+  assign in2_url = ''
+  if section.settings.inline_2 != blank
+    assign in2_url = section.settings.inline_2 | image_url: width: 240
+  elsif section.settings.inline_2_asset != blank
+    assign in2_url = section.settings.inline_2_asset | asset_url
+  endif
+
+  assign body_html = section.settings.text
+  if in1_url != blank
+    capture in1_tag
+      echo '<img class="hall-intro__inline" src="' | append: in1_url | append: '" alt="" loading="lazy">'
+    endcapture
+    assign body_html = body_html | replace: '[herb1]', in1_tag
+  else
+    assign body_html = body_html | replace: '[herb1]', ''
+  endif
+  if in2_url != blank
+    capture in2_tag
+      echo '<img class="hall-intro__inline" src="' | append: in2_url | append: '" alt="" loading="lazy">'
+    endcapture
+    assign body_html = body_html | replace: '[herb2]', in2_tag
+  else
+    assign body_html = body_html | replace: '[herb2]', ''
+  endif
+-%}
+{{ 'hall-of-herbs.css' | asset_url | stylesheet_tag }}
+<section class="hall-section hall-intro" data-reveal {{ section.shopify_attributes }}>
+  <div class="litpet-container">
+    {%- if logo_url != blank -%}
+      <img class="hall-intro__logo" src="{{ logo_url }}"{% if section.settings.logo_max_height != blank %} style="max-height: {{ section.settings.logo_max_height }}px"{% endif %} alt="{{ section.settings.logo_alt | escape }}" loading="lazy">
+    {%- endif -%}
+    {%- if body_html != blank -%}
+      <div class="hall-intro__text">{{ body_html }}</div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hall intro",
+  "tag": "section",
+  "class": "section-hall-intro",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo / seal" },
+    { "type": "text", "id": "logo_asset", "label": "OR logo — theme asset filename", "info": "e.g. hall-logo.png" },
+    { "type": "text", "id": "logo_alt", "label": "Logo alt text", "default": "The Hall of A Hundred Herbs" },
+    { "type": "range", "id": "logo_max_height", "label": "Logo height", "min": 80, "max": 300, "step": 10, "unit": "px", "default": 150 },
+    { "type": "richtext", "id": "text", "label": "Intro text", "info": "Use the tokens [herb1] and [herb2] anywhere in the text to drop in the two small inline images.", "default": "<p>Inspired by Eastern herbal [herb1] wisdom and guided by Western academic precision, we explore pet wellness as both science and philosophy — a living dialogue between [herb2] nature, knowledge, and care.</p>" },
+    { "type": "image_picker", "id": "inline_1", "label": "Inline image 1 ([herb1])" },
+    { "type": "text", "id": "inline_1_asset", "label": "OR inline image 1 — theme asset filename", "info": "e.g. hall-intro-1.jpg" },
+    { "type": "image_picker", "id": "inline_2", "label": "Inline image 2 ([herb2])" },
+    { "type": "text", "id": "inline_2_asset", "label": "OR inline image 2 — theme asset filename", "info": "e.g. hall-intro-2.jpg" }
+  ],
+  "presets": [ { "name": "Hall intro" } ]
+}
+{% endschema %}

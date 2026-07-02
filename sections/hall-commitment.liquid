@@ -1,0 +1,137 @@
+{{ 'hall-of-herbs.css' | asset_url | stylesheet_tag }}
+<section class="hall-section hall-commit" data-reveal {{ section.shopify_attributes }}>
+  <div class="litpet-container">
+    {%- if section.settings.heading != blank or section.settings.sub != blank -%}
+      <div class="hall-commit__head">
+        {%- if section.settings.heading != blank -%}<h2 class="hall-commit__title">{{ section.settings.heading }}</h2>{%- endif -%}
+        {%- if section.settings.sub != blank -%}<p class="hall-commit__sub">{{ section.settings.sub }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      <div class="hall-commit__row{% if block.settings.image_side == 'left' %} hall-commit__row--img-left{% endif %}" {{ block.shopify_attributes }}>
+        <div class="hall-commit__text">
+          {%- if block.settings.copy_title != blank -%}<h3 class="hall-commit__copy-title">{{ block.settings.copy_title }}</h3>{%- endif -%}
+          {%- if block.settings.copy_sub != blank -%}<p class="hall-commit__copy-sub">{{ block.settings.copy_sub }}</p>{%- endif -%}
+          {%- if block.settings.body != blank -%}<div class="hall-commit__body">{{ block.settings.body }}</div>{%- endif -%}
+          {%- if block.settings.conclusion != blank -%}<p class="hall-commit__concl">{{ block.settings.conclusion }}</p>{%- endif -%}
+        </div>
+        <div class="hall-commit__media">
+          <div class="hall-slider">
+            <div class="hall-slider__track">
+              {%- for i in (1..4) -%}
+                {%- liquid
+                  assign pick_key = 'slide_' | append: i
+                  assign asset_key = 'slide_' | append: i | append: '_asset'
+                  assign s_pick = block.settings[pick_key]
+                  assign s_asset = block.settings[asset_key]
+                  assign s_url = ''
+                  if s_pick != blank
+                    assign s_url = s_pick | image_url: width: 1400
+                  elsif s_asset != blank
+                    assign s_url = s_asset | asset_url
+                  endif
+                -%}
+                {%- if s_url != blank -%}
+                  <div class="hall-slider__slide"><img src="{{ s_url }}" alt="" loading="lazy"></div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+            <div class="hall-slider__dots"></div>
+          </div>
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% javascript %}
+(function () {
+  function initSlider(slider) {
+    if (slider.dataset.hallInit) return;
+    slider.dataset.hallInit = '1';
+    var track = slider.querySelector('.hall-slider__track');
+    var slides = slider.querySelectorAll('.hall-slider__slide');
+    var dotsWrap = slider.querySelector('.hall-slider__dots');
+    if (!track || !dotsWrap || slides.length < 2) return;
+    dotsWrap.innerHTML = '';
+    var dots = [];
+    Array.prototype.forEach.call(slides, function (slide, i) {
+      var b = document.createElement('button');
+      b.className = 'hall-slider__dot';
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+      if (i === 0) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', function () {
+        track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+      });
+      dotsWrap.appendChild(b);
+      dots.push(b);
+    });
+    var raf;
+    track.addEventListener('scroll', function () {
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(function () {
+        var idx = Math.round(track.scrollLeft / track.clientWidth);
+        idx = Math.max(0, Math.min(dots.length - 1, idx));
+        dots.forEach(function (d, i) {
+          if (i === idx) d.setAttribute('aria-current', 'true');
+          else d.removeAttribute('aria-current');
+        });
+      });
+    }, { passive: true });
+  }
+  function initAll(root) {
+    (root || document).querySelectorAll('.hall-slider').forEach(initSlider);
+  }
+  if (document.readyState !== 'loading') initAll();
+  else document.addEventListener('DOMContentLoaded', function () { initAll(); });
+  document.addEventListener('shopify:section:load', function (e) {
+    initAll(e.target);
+  });
+})();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Hall commitment",
+  "tag": "section",
+  "class": "section-hall-commit",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Section heading", "default": "Our Commitment to Quality" },
+    { "type": "text", "id": "sub", "label": "Section subheading", "default": "Every batch held to the same standard, from sourcing to your pet's bowl." }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Commitment row",
+      "settings": [
+        { "type": "text", "id": "copy_title", "label": "Title", "default": "Responsibly Sourced" },
+        { "type": "text", "id": "copy_sub", "label": "Subtitle / accent", "default": "Traceable from field to formula" },
+        { "type": "richtext", "id": "body", "label": "Body", "default": "<p>Replace this with the sourcing story for this commitment. Describe where the ingredients come from and the standards you hold suppliers to.</p>" },
+        { "type": "text", "id": "conclusion", "label": "Closing line" },
+        {
+          "type": "select", "id": "image_side", "label": "Image side", "default": "right",
+          "options": [ { "value": "right", "label": "Right" }, { "value": "left", "label": "Left" } ]
+        },
+        { "type": "header", "content": "Slider images" },
+        { "type": "image_picker", "id": "slide_1", "label": "Slide 1" },
+        { "type": "text", "id": "slide_1_asset", "label": "OR slide 1 — asset filename" },
+        { "type": "image_picker", "id": "slide_2", "label": "Slide 2" },
+        { "type": "text", "id": "slide_2_asset", "label": "OR slide 2 — asset filename" },
+        { "type": "image_picker", "id": "slide_3", "label": "Slide 3" },
+        { "type": "text", "id": "slide_3_asset", "label": "OR slide 3 — asset filename" },
+        { "type": "image_picker", "id": "slide_4", "label": "Slide 4" },
+        { "type": "text", "id": "slide_4_asset", "label": "OR slide 4 — asset filename" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hall commitment",
+      "blocks": [ { "type": "row" }, { "type": "row" }, { "type": "row" } ]
+    }
+  ]
+}
+{% endschema %}

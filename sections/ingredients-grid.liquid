@@ -1,0 +1,229 @@
+{%- liquid
+  assign categories = 'All,Calm,Immune,Heart & Vitality,Metabolism,Joint & Mobility,Digestion,Urinary,Skin & Coat' | split: ','
+-%}
+
+<section class="litpet-section litpet-ingredients" {{ section.shopify_attributes }}>
+  <div class="litpet-container">
+
+    {%- comment -%} Stats {%- endcomment -%}
+    {%- if section.settings.show_stats -%}
+      <ul class="litpet-ingredients__stats">
+        {%- assign stat_nums = section.settings.stat_numbers | split: '|' -%}
+        {%- assign stat_labels = section.settings.stat_labels | split: '|' -%}
+        {%- for num in stat_nums -%}
+          {%- assign idx = forloop.index0 -%}
+          <li>
+            <span class="litpet-ingredients__stat-num">{{ num | strip }}</span>
+            <span class="litpet-ingredients__stat-label">{{ stat_labels[idx] | strip }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- comment -%} Filter bar {%- endcomment -%}
+    <div class="litpet-ingredients__controls" data-litpet-ingredients>
+      <label class="litpet-ingredients__search">
+        <span class="litpet-sr-only">Search ingredients</span>
+        {% render 'icon', icon: 'search', size: 16, classes: 'litpet-ingredients__search-icon' %}
+        <input type="search" placeholder="{{ section.settings.search_placeholder }}" data-litpet-ingredients-search>
+      </label>
+      <div class="litpet-ingredients__pills" role="tablist" aria-label="Ingredient categories">
+        {%- for cat in categories -%}
+          <button type="button" class="litpet-ingredients__pill{% if forloop.first %} is-active{% endif %}" data-litpet-ingredients-cat="{{ cat | strip }}">{{ cat | strip }}</button>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    {%- comment -%} Result count — outside the sticky bar so it scrolls away (matches reference) {%- endcomment -%}
+    <p class="litpet-small litpet-muted litpet-ingredients__count" data-litpet-ingredients-count></p>
+
+    {%- comment -%} Grid rendered client-side from assets/ingredients.json {%- endcomment -%}
+    <div class="litpet-ingredients__grid" data-litpet-ingredients-grid></div>
+    <p class="litpet-center litpet-muted litpet-ingredients__empty" data-litpet-ingredients-empty hidden>No ingredients match your search.</p>
+  </div>
+</section>
+
+<script>
+(function () {
+  var section = document.currentScript.previousElementSibling;
+  var root  = section.querySelector('[data-litpet-ingredients]');
+  var grid  = section.querySelector('[data-litpet-ingredients-grid]');
+  var empty = section.querySelector('[data-litpet-ingredients-empty]');
+  var count = section.querySelector('[data-litpet-ingredients-count]');
+  if (!grid) return;
+
+  var assetBase = '{{ 'ingredients.json' | asset_url }}';
+  var imgBase   = '{{ 'base.css' | asset_url | split: 'base.css' | first }}';
+  var state = { all: [], q: '', cat: 'All' };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+    return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); }
+
+  function card(it) {
+    var bg = it.image ? ' style="background-image:url(' + imgBase + esc(it.image) + ')"' : '';
+    var study = '';
+    if (it.studyUrl) {
+      study = '<a class="litpet-ingredients__study-link" href="' + esc(it.studyUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(it.studyLabel || 'Read study') + ' →</a>';
+      if (it.studySummary) study += '<p class="litpet-ingredients__study-sum">' + esc(it.studySummary) + '</p>';
+    } else if (it.studySummary || it.studyLabel) {
+      study = '<span class="litpet-ingredients__study-sum">' + esc(it.studySummary || it.studyLabel) + '</span>';
+    }
+    return '<article class="litpet-ingredients__card"' + bg + '>' +
+      '<div class="litpet-ingredients__card-inner">' +
+      '<span class="litpet-ingredients__card-cat">' + esc(it.category) + '</span>' +
+      '<h3 class="litpet-ingredients__card-name">' + esc(it.name) + '</h3>' +
+      '<p class="litpet-ingredients__card-desc">' + esc(it.desc) + '</p>' +
+      '<dl class="litpet-ingredients__card-stats">' +
+        (it.source    ? '<div><dt>Source</dt><dd>' + esc(it.source) + '</dd></div>' : '') +
+        (it.origin    ? '<div><dt>Origin</dt><dd>' + esc(it.origin) + '</dd></div>' : '') +
+        (it.nutrients ? '<div><dt>Nutrients</dt><dd>' + esc(it.nutrients) + '</dd></div>' : '') +
+        (it.usedIn    ? '<div><dt>Used in</dt><dd>' + esc(it.usedIn) + '</dd></div>' : '') +
+      '</dl>' +
+      (study ? '<div class="litpet-ingredients__card-study"><span class="litpet-ingredients__study-label">Study</span>' + study + '</div>' : '') +
+      '</div></article>';
+  }
+
+  function render() {
+    var q = state.q.toLowerCase();
+    var filtered = state.all.filter(function (it) {
+      var matchCat = state.cat === 'All' || it.category === state.cat;
+      var matchQ = !q || (
+        (it.name||'').toLowerCase().indexOf(q) > -1 ||
+        (it.source||'').toLowerCase().indexOf(q) > -1 ||
+        (it.nutrients||'').toLowerCase().indexOf(q) > -1 ||
+        (it.usedIn||'').toLowerCase().indexOf(q) > -1
+      );
+      return matchCat && matchQ;
+    });
+    grid.innerHTML = filtered.map(card).join('');
+    if (count) count.textContent = 'Showing ' + filtered.length + ' of ' + state.all.length + ' ingredients';
+    if (empty) empty.hidden = filtered.length > 0;
+  }
+
+  fetch(assetBase, { credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      state.all = Array.isArray(data) ? data : [];
+      render();
+    })
+    .catch(function () { if (count) count.textContent = 'Ingredient data unavailable.'; });
+
+  var searchInput = root.querySelector('[data-litpet-ingredients-search]');
+  if (searchInput) searchInput.addEventListener('input', function () { state.q = this.value; render(); });
+  root.querySelectorAll('[data-litpet-ingredients-cat]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      root.querySelectorAll('[data-litpet-ingredients-cat]').forEach(function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      state.cat = btn.getAttribute('data-litpet-ingredients-cat');
+      render();
+    });
+  });
+})();
+</script>
+
+{%- stylesheet -%}
+.litpet-ingredients__stats {
+  list-style: none; margin: 0 0 var(--space-8); padding: 0;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3);
+}
+@media (min-width: 640px) { .litpet-ingredients__stats { grid-template-columns: repeat(4, 1fr); } }
+.litpet-ingredients__stats li {
+  background-color: hsl(var(--card));
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  text-align: center;
+}
+.litpet-ingredients__stat-num { display: block; font-family: var(--font-display); font-size: 28px; font-weight: var(--fw-bold); color: hsl(var(--primary)); }
+.litpet-ingredients__stat-label { display: block; font-size: var(--fs-small); color: hsl(var(--muted-foreground)); }
+
+.litpet-ingredients__controls {
+  padding-block: var(--space-4);
+  display: flex; flex-direction: column; gap: var(--space-3);
+}
+.litpet-ingredients__search { position: relative; display: block; }
+.litpet-ingredients__search-icon { position: absolute; left: var(--space-3); top: 50%; transform: translateY(-50%); color: hsl(var(--muted-foreground)); }
+.litpet-ingredients__search input {
+  width: 100%; min-height: var(--touch-min);
+  padding: var(--space-3) var(--space-4) var(--space-3) 40px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-pill);
+  background-color: var(--color-white);
+  font: inherit;
+}
+.litpet-ingredients__pills {
+  display: flex; flex-wrap: nowrap; gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none; -ms-overflow-style: none;
+  /* let pills bleed to the screen edges so the row scrolls flush */
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
+}
+.litpet-ingredients__pills::-webkit-scrollbar { display: none; }
+.litpet-ingredients__pill {
+  flex: 0 0 auto; white-space: nowrap;
+  padding: 6px 14px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: inherit; font-size: var(--fs-small);
+  cursor: pointer;
+  transition: all var(--duration-base) var(--ease);
+}
+.litpet-ingredients__pill.is-active { background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--primary)); }
+
+.litpet-ingredients__count { margin: var(--space-4) 0 0; }
+
+.litpet-ingredients__grid {
+  display: grid; grid-template-columns: 1fr; gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+@media (min-width: 640px) { .litpet-ingredients__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .litpet-ingredients__grid { grid-template-columns: repeat(3, 1fr); gap: var(--space-6); } }
+.litpet-ingredients__card {
+  border-radius: var(--radius-xl);
+  background-size: cover; background-position: center;
+  background-color: hsl(var(--card));
+  overflow: hidden;
+}
+.litpet-ingredients__card-inner {
+  background-color: hsl(var(--card) / 0.30);
+  padding: var(--space-5);
+  height: 100%;
+  display: flex; flex-direction: column; gap: var(--space-2);
+}
+.litpet-ingredients__card-cat {
+  align-self: flex-start;
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+  background-color: hsl(var(--primary) / 0.12); color: hsl(var(--primary));
+  padding: 3px 8px; border-radius: var(--radius-pill);
+  font-weight: var(--fw-semibold);
+}
+.litpet-ingredients__card-name { font-family: var(--font-display); font-size: 18px; font-weight: var(--fw-semibold); margin: 0; }
+.litpet-ingredients__card-desc { font-size: 13px; color: hsl(var(--muted-foreground)); line-height: var(--lh-loose); margin: 0; }
+.litpet-ingredients__card-stats { margin: var(--space-2) 0 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.litpet-ingredients__card-stats > div { display: flex; justify-content: space-between; gap: var(--space-3); border-bottom: 1px solid hsl(var(--border)); padding-bottom: 4px; }
+.litpet-ingredients__card-stats dt { color: hsl(var(--muted-foreground)); margin: 0; }
+.litpet-ingredients__card-stats dd { margin: 0; font-weight: var(--fw-medium); text-align: right; }
+.litpet-ingredients__card-study { font-size: 12px; margin-top: var(--space-1); }
+.litpet-ingredients__study-label { display: block; color: hsl(var(--muted-foreground)); margin-bottom: 2px; }
+.litpet-ingredients__study-link { color: hsl(var(--primary)); font-weight: var(--fw-medium); }
+.litpet-ingredients__study-link:hover { text-decoration: underline; }
+.litpet-ingredients__study-sum { display: block; color: hsl(var(--foreground) / 0.8); line-height: var(--lh-snug); margin-top: 2px; }
+.litpet-ingredients__empty { padding: var(--space-12) var(--space-4); }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Ingredients grid",
+  "tag": "section",
+  "class": "section-ingredients-grid",
+  "settings": [
+    { "type": "checkbox", "id": "show_stats", "label": "Show stat cards", "default": true },
+    { "type": "text", "id": "stat_numbers", "label": "Stat numbers (| separated)", "default": "52|7|100%|10k+" },
+    { "type": "text", "id": "stat_labels",  "label": "Stat labels (| separated)",  "default": "Active ingredients|Health categories|Batch tested|Happy pets" },
+    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search ingredient, source or product…" },
+    { "type": "paragraph", "content": "Ingredient cards load from assets/ingredients.json (54 entries). Edit that file to change the data." }
+  ],
+  "enabled_on": { "templates": ["page"] }
+}
+{% endschema %}

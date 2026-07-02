@@ -1,0 +1,85 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "health-need",
+      "blocks": {
+        "hero": {
+          "type": "hero",
+          "settings": {
+            "back_text": "Back to shop",
+            "back_url": "/collections/all",
+            "icon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/></svg>",
+            "title": "Immune & Digestion for dogs",
+            "subtitle": "Strengthening your dog's natural defences",
+            "body": "<p>A healthy gut is the foundation of overall wellness. Over 70% of your dog's immune system lives in the digestive tract, making gut health essential for fighting infections and maintaining vitality.</p><p>Our immune and digestive range combines probiotics, prebiotics and targeted nutrients to support healthy digestion, nutrient absorption and a robust immune response.</p>",
+            "btn1_text": "Shop Products",
+            "btn1_url": "#products",
+            "btn2_text": "Take the DMI Assessment",
+            "btn2_url": "/pages/dmi-tool"
+          }
+        },
+        "signs": {
+          "type": "signs",
+          "settings": {
+            "heading": "Signs to Watch For in dogs",
+            "items": "Frequent upset stomach or loose stools\nExcessive gas or bloating\nLow energy or lethargy\nRecurring minor infections\nPoor appetite or fussy eating"
+          }
+        },
+        "products": {
+          "type": "products",
+          "settings": {
+            "heading": "Recommended Products",
+            "subhead": "Vet-formulated supplements specifically chosen to support immune & digestion in dogs.",
+            "product_1": "immunopro-immunity-digestion-support-powder",
+            "badge_1": "Trending",
+            "blurb_1": "Comprehensive immune and digestive support with botanicals and bovine colostrum.",
+            "product_2": "digest-well-meaty-mix-paste-for-cats-dogs",
+            "badge_2": "",
+            "blurb_2": "Daily gut health paste for cats and dogs in chicken flavour."
+          }
+        },
+        "why": {
+          "type": "why",
+          "settings": {
+            "heading": "Why Choose LitPet?",
+            "t1": "Vet-Formulated",
+            "d1": "Formulated to support your dog's wellbeing with veterinary-grade ingredients.",
+            "t2": "Natural Ingredients",
+            "d2": "Evidence-based botanicals and nutrients — no fillers, no nasties.",
+            "t3": "Fast Delivery",
+            "d3": "Free UK shipping on orders over £30. Delivered to your door in 2–3 days."
+          }
+        },
+        "cta": {
+          "type": "cta",
+          "settings": {
+            "heading": "Not Sure Which Product Is Right?",
+            "body": "<p>Take our free Doggy DMI assessment to get a personalised recommendation based on your dog's specific needs.</p>",
+            "btn_text": "Start Free Assessment",
+            "btn_url": "/pages/dmi-tool"
+          }
+        }
+      },
+      "block_order": [
+        "hero",
+        "signs",
+        "products",
+        "why",
+        "cta"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

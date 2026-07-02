@@ -1,0 +1,470 @@
+{%- liquid
+  assign sticky        = section.settings.sticky
+  assign menu          = linklists[section.settings.main_menu] | default: linklists.main-menu
+  assign dogs_menu     = linklists[section.settings.dogs_menu]
+  assign cats_menu     = linklists[section.settings.cats_menu]
+  assign logo          = section.settings.logo          | default: settings.brand_logo
+  assign brand_name    = section.settings.brand_name    | default: settings.brand_name    | default: 'LitPet'
+  assign show_search   = section.settings.show_search
+  assign show_account  = section.settings.show_account
+  assign show_cart     = section.settings.show_cart
+  assign show_megamenu = section.settings.show_megamenu
+-%}
+
+<header
+  class="litpet-header{% if sticky %} litpet-header--sticky{% endif %}"
+  role="banner"
+  data-litpet-header
+  data-sticky="{{ sticky }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="litpet-container litpet-header__inner">
+
+    {%- comment -%} Hamburger — mobile only, placed first so the row reads
+        [hamburger · logo · icons] and the logo sits centred, mirroring litpet.co.uk.
+        Hidden ≥1024px by base.css, where the row falls back to [logo · nav · icons]. {%- endcomment -%}
+    <button
+      type="button"
+      class="litpet-hamburger"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="LitpetMobileNav"
+      data-litpet-hamburger
+    >
+      {% render 'icon', icon: 'hamburger', size: 24 %}
+    </button>
+
+    {%- comment -%} Logo {%- endcomment -%}
+    <a href="{{ routes.root_url }}" class="litpet-logo" aria-label="{{ brand_name }} — home">
+      {%- if logo != blank -%}
+        {{ logo | image_url: width: 480 | image_tag:
+          loading: 'eager',
+          fetchpriority: 'high',
+          alt: brand_name,
+          class: 'litpet-logo__img'
+        }}
+      {%- else -%}
+        <span class="litpet-logo__text">{{ brand_name }}</span>
+      {%- endif -%}
+    </a>
+
+    {%- comment -%} Desktop primary navigation {%- endcomment -%}
+    <nav class="litpet-nav" aria-label="Primary navigation">
+      <ul class="litpet-nav__list">
+        <li>
+          <a class="litpet-nav__link" href="{{ routes.root_url }}"
+             {% if request.page_type == 'index' %}aria-current="page"{% endif %}>
+            {{ section.settings.home_label | default: 'Home' }}
+          </a>
+        </li>
+        <li>
+          <a class="litpet-nav__link" href="{{ routes.all_products_collection_url }}">{{ section.settings.all_products_label | default: 'All Products' }}</a>
+        </li>
+
+        {%- if show_megamenu and dogs_menu.links.size > 0 and cats_menu.links.size > 0 -%}
+          <li class="litpet-megamenu" data-litpet-megamenu>
+            <button
+              type="button"
+              class="litpet-nav__link litpet-megamenu__trigger"
+              aria-haspopup="true"
+              aria-expanded="false"
+              data-litpet-megamenu-trigger
+            >
+              {{ section.settings.megamenu_label | default: 'Pet Health Needs' }}
+              {% render 'icon', icon: 'chevron-down', size: 14 %}
+            </button>
+            <div class="litpet-megamenu__panel" data-litpet-megamenu-panel>
+              <div class="litpet-megamenu__inner">
+                <div class="litpet-megamenu__col">
+                  <p class="litpet-megamenu__heading">{{ section.settings.dogs_heading | default: 'For Dogs' }}</p>
+                  <ul class="litpet-megamenu__list">
+                    {%- for link in dogs_menu.links -%}
+                      <li><a class="litpet-megamenu__link" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+                    {%- endfor -%}
+                  </ul>
+                </div>
+                <div class="litpet-megamenu__col">
+                  <p class="litpet-megamenu__heading">{{ section.settings.cats_heading | default: 'For Cats' }}</p>
+                  <ul class="litpet-megamenu__list">
+                    {%- for link in cats_menu.links -%}
+                      <li><a class="litpet-megamenu__link" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+                    {%- endfor -%}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </li>
+        {%- endif -%}
+
+        {%- for link in menu.links -%}
+          {%- comment -%} Skip Home / All Products if author re-added them to the link list {%- endcomment -%}
+          {%- assign skip = false -%}
+          {%- if link.url == routes.root_url or link.url == routes.all_products_collection_url -%}
+            {%- assign skip = true -%}
+          {%- endif -%}
+          {%- unless skip -%}
+            <li>
+              <a class="litpet-nav__link" href="{{ link.url }}"
+                 {% if link.current %}aria-current="page"{% endif %}>
+                {{ link.title }}
+              </a>
+            </li>
+          {%- endunless -%}
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    {%- comment -%} Icon cluster: search / account / cart {%- endcomment -%}
+    <div class="litpet-header__icons">
+      {%- if show_search -%}
+        <a href="{{ routes.search_url }}" class="litpet-icon-btn" aria-label="Search">
+          {% render 'icon', icon: 'search', size: 22 %}
+        </a>
+      {%- endif -%}
+
+      {%- if show_account and shop.customer_accounts_enabled -%}
+        <a href="{{ routes.account_url }}" class="litpet-icon-btn" aria-label="Account">
+          {% render 'icon', icon: 'user', size: 22 %}
+        </a>
+      {%- endif -%}
+
+      {%- if show_cart -%}
+        <button
+          type="button"
+          class="litpet-icon-btn"
+          aria-label="Open cart, {{ cart.item_count }} item{% if cart.item_count != 1 %}s{% endif %}"
+          data-litpet-cart-open
+        >
+          {% render 'icon', icon: 'cart', size: 22 %}
+          <span
+            class="litpet-cart-badge"
+            data-litpet-cart-count
+            {% if cart.item_count == 0 %}hidden{% endif %}
+          >{{ cart.item_count }}</span>
+        </button>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- comment -%} Mobile slide-out drawer {%- endcomment -%}
+  <div id="LitpetMobileNav" class="litpet-mobile-nav" data-open="false" aria-hidden="true">
+    <div class="litpet-container">
+      <ul class="litpet-mobile-nav__list">
+        <li><a class="litpet-mobile-nav__link" href="{{ routes.root_url }}">{{ section.settings.home_label | default: 'Home' }}</a></li>
+        <li><a class="litpet-mobile-nav__link" href="{{ routes.all_products_collection_url }}">{{ section.settings.all_products_label | default: 'All Products' }}</a></li>
+
+        {%- if show_megamenu -%}
+          <li class="litpet-mobile-nav__group">
+            <button
+              type="button"
+              class="litpet-mobile-nav__link litpet-mobile-nav__group-trigger"
+              data-litpet-mobile-group
+              aria-expanded="false"
+            >
+              {{ section.settings.megamenu_label | default: 'Pet Health Needs' }}
+              {% render 'icon', icon: 'chevron-down', size: 16 %}
+            </button>
+            <div class="litpet-mobile-nav__group-body" data-open="false">
+              {%- if dogs_menu.links.size > 0 -%}
+                <p class="litpet-mobile-nav__group-heading">{{ section.settings.dogs_heading | default: 'For Dogs' }}</p>
+                <ul>
+                  {%- for link in dogs_menu.links -%}
+                    <li><a class="litpet-mobile-nav__sublink" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+              {%- if cats_menu.links.size > 0 -%}
+                <p class="litpet-mobile-nav__group-heading">{{ section.settings.cats_heading | default: 'For Cats' }}</p>
+                <ul>
+                  {%- for link in cats_menu.links -%}
+                    <li><a class="litpet-mobile-nav__sublink" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endif -%}
+
+        {%- for link in menu.links -%}
+          {%- assign skip = false -%}
+          {%- if link.url == routes.root_url or link.url == routes.all_products_collection_url -%}
+            {%- assign skip = true -%}
+          {%- endif -%}
+          {%- unless skip -%}
+            <li>
+              <a class="litpet-mobile-nav__link" href="{{ link.url }}"
+                 {% if link.current %}aria-current="page"{% endif %}>
+                {{ link.title }}
+              </a>
+            </li>
+          {%- endunless -%}
+        {%- endfor -%}
+
+        <li class="litpet-mobile-nav__divider"></li>
+        <li><a class="litpet-mobile-nav__link" href="{{ routes.search_url }}">{{ section.settings.search_label | default: 'Search' }}</a></li>
+        {%- if shop.customer_accounts_enabled -%}
+          <li><a class="litpet-mobile-nav__link" href="{{ routes.account_url }}">{{ section.settings.account_label | default: 'Account' }}</a></li>
+        {%- endif -%}
+      </ul>
+    </div>
+  </div>
+</header>
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .litpet-logo__img {
+    width: {{ section.settings.logo_width | default: 120 }}px;
+    height: auto;
+  }
+{%- endstyle -%}
+
+{%- stylesheet -%}
+/* ===== Header — scoped polish ===== */
+.litpet-logo__img { display: block; }
+
+/* Mobile: hamburger left, centred logo, icons right (mirrors litpet.co.uk).
+   .litpet-header__inner uses justify-content:space-between, so with the
+   hamburger as the first child the three visible items land left/centre/right. */
+@media (max-width: 1023px) {
+  .litpet-header__inner > .litpet-logo { justify-content: center; }
+}
+
+/* Megamenu — desktop only */
+.litpet-megamenu { position: relative; }
+.litpet-megamenu__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  padding: var(--space-2) 0;
+  color: inherit;
+}
+.litpet-megamenu__panel {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  min-width: 480px;
+  background-color: var(--color-white);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-6);
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-base) var(--ease),
+    transform var(--duration-base) var(--ease);
+}
+.litpet-megamenu[data-open="true"] .litpet-megamenu__panel,
+.litpet-megamenu:hover           .litpet-megamenu__panel,
+.litpet-megamenu:focus-within    .litpet-megamenu__panel {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.litpet-megamenu__inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+}
+.litpet-megamenu__heading {
+  font-family: var(--font-body);
+  font-size: var(--fs-eyebrow);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--letter-eyebrow);
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+  margin: 0 0 var(--space-3);
+}
+.litpet-megamenu__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.litpet-megamenu__link {
+  display: block;
+  padding: var(--space-1) 0;
+  font-family: var(--font-display);
+  font-weight: var(--fw-semibold);
+  font-size: 15px;
+  color: hsl(var(--foreground));
+  transition: color var(--duration-fast) var(--ease);
+}
+.litpet-megamenu__link:hover,
+.litpet-megamenu__link[aria-current="page"] { color: hsl(var(--primary)); }
+
+/* Mobile drawer group expand */
+.litpet-mobile-nav__group-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  padding: var(--space-3) 0;
+  color: inherit;
+}
+.litpet-mobile-nav__group-body {
+  display: none;
+  padding-left: var(--space-4);
+  border-left: 2px solid hsl(var(--border));
+  margin: 0 0 var(--space-3);
+}
+.litpet-mobile-nav__group-body[data-open="true"] { display: block; }
+.litpet-mobile-nav__group-heading {
+  font-size: var(--fs-eyebrow);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--letter-eyebrow);
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+  margin: var(--space-3) 0 var(--space-2);
+}
+.litpet-mobile-nav__sublink {
+  display: block;
+  padding: var(--space-2) 0;
+  font-size: 15px;
+  color: hsl(var(--foreground));
+}
+.litpet-mobile-nav__sublink:hover,
+.litpet-mobile-nav__sublink[aria-current="page"] { color: hsl(var(--primary)); }
+.litpet-mobile-nav__divider {
+  height: 1px;
+  background-color: hsl(var(--border));
+  margin: var(--space-3) 0;
+  list-style: none;
+}
+.litpet-mobile-nav__group { list-style: none; }
+
+@media (min-width: 1024px) {
+  .litpet-hamburger { display: none; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    { "type": "header", "content": "Branding" },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image",
+      "info": "Falls back to the theme-level logo, then to the text wordmark."
+    },
+    {
+      "type": "text",
+      "id": "brand_name",
+      "label": "Brand name (text fallback)"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo width",
+      "min": 60,
+      "max": 200,
+      "step": 5,
+      "unit": "px",
+      "default": 120
+    },
+
+    { "type": "header", "content": "Navigation" },
+    {
+      "type": "link_list",
+      "id": "main_menu",
+      "label": "Main menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "text",
+      "id": "home_label",
+      "label": "\"Home\" link label",
+      "default": "Home"
+    },
+    {
+      "type": "text",
+      "id": "all_products_label",
+      "label": "\"All Products\" link label",
+      "default": "All Products"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_megamenu",
+      "label": "Show 'Pet Health Needs' megamenu",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "megamenu_label",
+      "label": "Megamenu trigger label",
+      "default": "Pet Health Needs"
+    },
+    {
+      "type": "link_list",
+      "id": "dogs_menu",
+      "label": "Megamenu — Dogs column"
+    },
+    {
+      "type": "text",
+      "id": "dogs_heading",
+      "label": "Dogs column heading",
+      "default": "For Dogs"
+    },
+    {
+      "type": "link_list",
+      "id": "cats_menu",
+      "label": "Megamenu — Cats column"
+    },
+    {
+      "type": "text",
+      "id": "cats_heading",
+      "label": "Cats column heading",
+      "default": "For Cats"
+    },
+    {
+      "type": "text",
+      "id": "search_label",
+      "label": "Mobile \"Search\" link label",
+      "default": "Search"
+    },
+    {
+      "type": "text",
+      "id": "account_label",
+      "label": "Mobile \"Account\" link label",
+      "default": "Account"
+    },
+
+    { "type": "header", "content": "Icons" },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show account icon (requires customer accounts enabled)",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart",
+      "label": "Show cart icon",
+      "default": true
+    },
+
+    { "type": "header", "content": "Behaviour" },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Sticky on scroll",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

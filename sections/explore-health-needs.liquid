@@ -1,0 +1,188 @@
+{%- liquid
+  assign heading = section.settings.heading
+  assign sub     = section.settings.sub
+  assign dmi_heading = section.settings.dmi_heading
+  assign dmi_pre     = section.settings.dmi_pre
+  assign dmi_bullets = section.settings.dmi_bullets
+  assign dmi_cta     = section.settings.dmi_cta_label
+  assign dmi_href    = section.settings.dmi_cta_href | default: settings.dmi_tool_url
+  assign needs       = section.blocks | where: 'type', 'need'
+-%}
+
+<section class="litpet-section litpet-explore" {{ section.shopify_attributes }}>
+  <div class="litpet-container">
+    <div class="litpet-explore__grid">
+
+      <div class="litpet-explore__needs-col">
+        {%- if heading != blank -%}
+          <h2 class="litpet-h2 litpet-explore__heading">{{ heading }}</h2>
+        {%- endif -%}
+        {%- if sub != blank -%}
+          <p class="litpet-muted litpet-explore__sub">{{ sub }}</p>
+        {%- endif -%}
+
+        <div class="litpet-explore__cards">
+          {%- for block in needs -%}
+            {%- liquid
+              assign icon_url = ''
+              if block.settings.icon != blank
+                assign icon_url = block.settings.icon | image_url: width: 320
+              elsif block.settings.icon_asset != blank
+                assign icon_url = block.settings.icon_asset | asset_url
+              endif
+            -%}
+            <a class="litpet-explore__card" href="{{ block.settings.href | default: '#' }}" {{ block.shopify_attributes }} data-reveal>
+              {%- if icon_url != blank -%}
+                <img src="{{ icon_url }}" loading="lazy" width="160" height="160" alt="{{ block.settings.label | escape }}" class="litpet-explore__icon">
+              {%- endif -%}
+              <span class="litpet-explore__label">{{ block.settings.label }}</span>
+              {%- if block.settings.desc != blank -%}
+                <span class="litpet-explore__desc">{{ block.settings.desc }}</span>
+              {%- endif -%}
+            </a>
+          {%- endfor -%}
+        </div>
+      </div>
+
+      <aside class="litpet-explore__dmi" data-reveal>
+        {%- if dmi_heading != blank -%}
+          <h3 class="litpet-h3 litpet-explore__dmi-heading">{{ dmi_heading }}</h3>
+        {%- endif -%}
+        {%- if dmi_pre != blank -%}<p class="litpet-explore__dmi-pre">{{ dmi_pre }}</p>{%- endif -%}
+        {%- if dmi_bullets != blank -%}
+          <div class="litpet-explore__dmi-bullets">{{ dmi_bullets }}</div>
+        {%- endif -%}
+        {%- if dmi_cta != blank and dmi_href != blank -%}
+          <a href="{{ dmi_href }}" class="litpet-btn litpet-btn-primary litpet-btn-pill litpet-btn-lg litpet-btn-block litpet-explore__dmi-cta">
+            {{ dmi_cta }}
+          </a>
+        {%- endif -%}
+      </aside>
+
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+/* Pull this section's heading closer to the Shop-by-pet banners above */
+.litpet-explore.litpet-section { padding-top: var(--space-8); }
+.litpet-explore__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  align-items: stretch;
+}
+.litpet-explore__heading { text-align: center; }
+.litpet-explore__sub { text-align: center; max-width: 36rem; margin: var(--space-3) auto var(--space-6); }
+.litpet-explore__cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+.litpet-explore__card {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  color: hsl(var(--foreground));
+  transition: transform var(--duration-base) var(--ease);
+}
+.litpet-explore__card:hover { transform: translateY(-4px); }
+.litpet-explore__icon {
+  width: 112px; height: 112px;
+  object-fit: contain;
+  transition: transform var(--duration-base) var(--ease);
+}
+.litpet-explore__card:hover .litpet-explore__icon { transform: scale(1.05); }
+.litpet-explore__label {
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-small);
+}
+.litpet-explore__desc {
+  display: none;
+  margin-top: var(--space-1);
+  font-size: var(--fs-small);
+  color: hsl(var(--muted-foreground));
+  line-height: var(--lh-snug);
+}
+.litpet-explore__dmi {
+  background-color: var(--color-white);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  display: flex; flex-direction: column; gap: var(--space-4);
+  box-shadow: var(--shadow-lg);
+}
+.litpet-explore__dmi-heading { text-transform: uppercase; letter-spacing: 0.04em; margin: 0; }
+.litpet-explore__dmi-pre { margin: 0; color: hsl(var(--muted-foreground)); }
+.litpet-explore__dmi-bullets ul { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
+.litpet-explore__dmi-bullets li { font-size: var(--fs-body); }
+.litpet-explore__dmi-bullets li::marker { color: hsl(var(--primary)); }
+.litpet-explore__dmi-cta { margin-top: var(--space-2); }
+
+@media (min-width: 640px) {
+  .litpet-explore__icon { width: 144px; height: 144px; }
+  .litpet-explore__desc { display: block; }
+  .litpet-explore__cards { gap: var(--space-4); }
+}
+@media (min-width: 1024px) {
+  .litpet-explore__grid { grid-template-columns: 2fr 1fr; gap: var(--space-10); align-items: stretch; }
+  .litpet-explore__heading, .litpet-explore__sub { text-align: left; margin-inline: 0; }
+  .litpet-explore__cards { grid-template-columns: repeat(4, 1fr); }
+  .litpet-explore__icon { width: 160px; height: 160px; }
+  .litpet-explore__dmi { padding: var(--space-8); }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Explore by health need",
+  "tag": "section",
+  "class": "section-explore-health-needs",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "header", "content": "Heading" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Explore by Health Need" },
+    { "type": "textarea", "id": "sub", "label": "Sub-heading", "default": "Find the right supplement by choosing your dog's primary health concern." },
+
+    { "type": "header", "content": "DMI side card" },
+    { "type": "text", "id": "dmi_heading", "label": "Heading", "default": "Doggy DMI Tool" },
+    { "type": "text", "id": "dmi_pre", "label": "Lead-in text", "default": "Check your Dog's Body conditions:" },
+    {
+      "type": "richtext",
+      "id": "dmi_bullets",
+      "label": "Bullets (use a <ul>)",
+      "default": "<ul><li>Get a DMI score</li><li>Understand What It Means</li><li>See Recommended Products</li></ul>"
+    },
+    { "type": "text", "id": "dmi_cta_label", "label": "CTA label", "default": "Start Assessment" },
+    { "type": "url",  "id": "dmi_cta_href",  "label": "CTA link" }
+  ],
+  "blocks": [
+    {
+      "type": "need",
+      "name": "Health need",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label" },
+        { "type": "textarea", "id": "desc", "label": "Description (hidden on small mobile)" },
+        { "type": "url", "id": "href", "label": "Link" },
+        { "type": "image_picker", "id": "icon", "label": "Icon image" },
+        { "type": "text", "id": "icon_asset", "label": "OR icon — theme asset filename", "info": "e.g. health-joints.webp" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Explore by health need",
+      "blocks": [
+        { "type": "need", "settings": { "label": "Joint & Mobility",   "desc": "Support your dog's joints, flexibility and active lifestyle." } },
+        { "type": "need", "settings": { "label": "Calming & Anxiety",  "desc": "Promote natural calm and reduce stress without drowsiness." } },
+        { "type": "need", "settings": { "label": "Immune & Digestion", "desc": "Strengthen immunity and support healthy digestion." } },
+        { "type": "need", "settings": { "label": "Skin & Coat",        "desc": "Nourish skin health and promote a shiny, healthy coat." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

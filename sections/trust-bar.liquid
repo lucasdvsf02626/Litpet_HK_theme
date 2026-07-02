@@ -1,0 +1,118 @@
+{%- liquid
+  if section.blocks.size == 0
+    assign use_defaults = true
+  else
+    assign use_defaults = false
+  endif
+-%}
+
+<section class="litpet-section section-dark litpet-trust-bar" data-reveal {{ section.shopify_attributes }}>
+  <div class="litpet-container">
+    <ul class="litpet-trust-bar__grid">
+      {%- if use_defaults -%}
+        {%- assign default_icons  = 'paw,check,star,paw' | split: ',' -%}
+        {%- assign default_labels = 'Veterinarian Created Formula,100% Made in the UK,Eastern & Western Medicine,Hand-Selected Ingredients' | split: ',' -%}
+        {%- for icon in default_icons -%}
+          {%- assign idx = forloop.index0 -%}
+          <li class="litpet-trust-bar__item">
+            <span class="litpet-trust-bar__icon" aria-hidden="true">
+              {% render 'icon', icon: icon, size: 20 %}
+            </span>
+            <span class="litpet-trust-bar__label">{{ default_labels[idx] }}</span>
+          </li>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for block in section.blocks -%}
+          <li class="litpet-trust-bar__item" {{ block.shopify_attributes }}>
+            <span class="litpet-trust-bar__icon" aria-hidden="true">
+              {% render 'icon', icon: block.settings.icon, size: 20 %}
+            </span>
+            <span class="litpet-trust-bar__label">{{ block.settings.label }}</span>
+          </li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-trust-bar { color: var(--color-white); }
+.litpet-trust-bar__grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-6) var(--space-8);
+  text-align: center;
+  justify-items: center;
+}
+.litpet-trust-bar__item {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-3);
+  max-width: 180px;
+}
+.litpet-trust-bar__icon {
+  width: 44px; height: 44px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--color-white);
+}
+.litpet-trust-bar__label {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-snug);
+  color: var(--color-white);
+}
+@media (min-width: 640px) {
+  .litpet-trust-bar__grid { grid-template-columns: repeat(4, 1fr); gap: var(--space-12); }
+  .litpet-trust-bar__icon { width: 48px; height: 48px; }
+  .litpet-trust-bar__label { font-size: 15px; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Trust bar",
+  "tag": "section",
+  "class": "section-trust-bar",
+  "max_blocks": 6,
+  "settings": [],
+  "blocks": [
+    {
+      "type": "claim",
+      "name": "Trust claim",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "paw",
+          "options": [
+            { "value": "paw",          "label": "Paw" },
+            { "value": "check",        "label": "Check" },
+            { "value": "star",         "label": "Star" },
+            { "value": "user",         "label": "User" },
+            { "value": "arrow-right",  "label": "Arrow" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Veterinarian Created Formula"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust bar",
+      "blocks": [
+        { "type": "claim", "settings": { "icon": "paw",   "label": "Veterinarian Created Formula" } },
+        { "type": "claim", "settings": { "icon": "check", "label": "100% Made in the UK" } },
+        { "type": "claim", "settings": { "icon": "star",  "label": "Eastern & Western Medicine" } },
+        { "type": "claim", "settings": { "icon": "paw",   "label": "Hand-Selected Ingredients" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

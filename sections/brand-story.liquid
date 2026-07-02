@@ -1,0 +1,167 @@
+{%- liquid
+  assign eyebrow      = section.settings.eyebrow
+  assign heading      = section.settings.heading
+  assign credential   = section.settings.credential
+  assign bio          = section.settings.bio
+  assign cta_label    = section.settings.cta_label
+  assign cta_href     = section.settings.cta_href
+  assign image_alt    = section.settings.image_alt | default: heading
+
+  assign portrait_url = ''
+  if section.settings.portrait != blank
+    assign portrait_url = section.settings.portrait | image_url: width: 720
+  elsif section.settings.portrait_asset != blank
+    assign portrait_url = section.settings.portrait_asset | asset_url
+  endif
+-%}
+
+<section class="litpet-section section-warm-gray litpet-brand-story" data-reveal {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-brand-story__grid">
+    <div class="litpet-brand-story__media">
+      <div class="litpet-brand-story__frame">
+        {%- if portrait_url != blank -%}
+          <img src="{{ portrait_url }}" loading="lazy" width="360" height="450" alt="{{ image_alt | escape }}" class="litpet-brand-story__img">
+        {%- else -%}
+          <div class="litpet-brand-story__img-placeholder" aria-hidden="true"></div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="litpet-brand-story__copy">
+      {%- if eyebrow != blank -%}<p class="litpet-eyebrow">{{ eyebrow }}</p>{%- endif -%}
+      {%- if heading != blank -%}<h2 class="litpet-h2 litpet-brand-story__heading">{{ heading }}</h2>{%- endif -%}
+      {%- if credential != blank -%}
+        <div class="litpet-brand-story__credential">{{ credential }}</div>
+      {%- endif -%}
+      {%- if bio != blank -%}
+        <p class="litpet-body litpet-muted litpet-brand-story__bio">{{ bio }}</p>
+      {%- endif -%}
+      {%- if cta_label != blank and cta_href != blank -%}
+        <a href="{{ cta_href }}" class="litpet-brand-story__cta">
+          {{ cta_label }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-brand-story__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  align-items: center;
+}
+.litpet-brand-story__frame {
+  background-color: var(--color-white);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4);
+  max-width: 480px;
+  margin-inline: auto;
+}
+.litpet-brand-story__img,
+.litpet-brand-story__img-placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: var(--radius-lg);
+  background-color: hsl(var(--border));
+}
+.litpet-brand-story__heading {
+  color: hsl(var(--primary));
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.litpet-brand-story__credential {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  color: hsl(var(--foreground) / 0.85);
+  margin: var(--space-3) 0 var(--space-4);
+}
+.litpet-brand-story__bio { line-height: var(--lh-loose); }
+.litpet-brand-story__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  color: hsl(var(--primary));
+  font-weight: var(--fw-semibold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: gap var(--duration-base) var(--ease);
+}
+.litpet-brand-story__cta:hover { gap: var(--space-2); }
+@media (min-width: 640px) { .litpet-brand-story__frame { padding: var(--space-6); } }
+@media (min-width: 1024px) {
+  .litpet-brand-story__grid { grid-template-columns: 1fr 1fr; gap: var(--space-12); }
+  .litpet-brand-story__credential { font-size: 20px; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Brand story",
+  "tag": "section",
+  "class": "section-brand-story",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "portrait",
+      "label": "Portrait image"
+    },
+    {
+      "type": "text",
+      "id": "portrait_asset",
+      "label": "OR portrait — theme asset filename",
+      "info": "e.g. anita-young.webp"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "Anita Young, MRCVS — R&D Lead at LitPet"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Meet Our R&D Lead"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Anita Young"
+    },
+    {
+      "type": "richtext",
+      "id": "credential",
+      "label": "Credential block",
+      "default": "<p>Member of the Royal<br>College of Veterinary<br>Surgeons</p>"
+    },
+    {
+      "type": "textarea",
+      "id": "bio",
+      "label": "Bio",
+      "default": "LitPet works with Hong Kong veterinarians experienced in pet nutrition, disease prevention, and rehabilitation, with co-developed products already in clinics. The R&D is led by Anita Young, Member of the Royal College of Veterinary Surgeons, Cambridge graduate, certified in veterinary acupuncture, and active with the Hong Kong SPCA. With global clinical experience and multiple patented formulas, she provides strong expertise for LitPet's product development."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA label",
+      "default": "Meet Our Full Team →"
+    },
+    {
+      "type": "url",
+      "id": "cta_href",
+      "label": "CTA link"
+    }
+  ],
+  "presets": [
+    { "name": "Brand story" }
+  ]
+}
+{% endschema %}

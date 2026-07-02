@@ -1,0 +1,82 @@
+{%- liquid
+  assign collection = collection
+  assign eyebrow_default = section.settings.eyebrow_default
+  assign eyebrow = collection.metafields.litpet.eyebrow | default: eyebrow_default
+  assign show_image = section.settings.show_image
+  assign hero_image = collection.image | default: section.settings.fallback_image
+  assign hero_title = collection.title | default: 'All Products'
+  if collection.handle == 'all'
+    assign hero_title = 'All Products'
+  endif
+-%}
+
+<section class="litpet-collection-hero{% if show_image and hero_image != blank %} litpet-collection-hero--with-image{% endif %}" {{ section.shopify_attributes }}>
+  {%- if show_image and hero_image != blank -%}
+    <div class="litpet-collection-hero__media" aria-hidden="true">
+      {{ hero_image | image_url: width: 2400 | image_tag:
+        loading: 'eager', fetchpriority: 'high',
+        width: 2400, height: 800,
+        alt: collection.title,
+        class: 'litpet-collection-hero__img' }}
+      <span class="litpet-collection-hero__tint"></span>
+    </div>
+  {%- endif -%}
+
+  <div class="litpet-container litpet-collection-hero__inner">
+    {%- if eyebrow != blank -%}
+      <p class="litpet-eyebrow{% if show_image and hero_image != blank %} litpet-collection-hero__eyebrow--on-image{% endif %}">{{ eyebrow }}</p>
+    {%- endif -%}
+    <h1 class="litpet-h1 litpet-collection-hero__title">{{ hero_title }}</h1>
+    {%- if collection.description != blank -%}
+      <div class="litpet-collection-hero__desc">{{ collection.description }}</div>
+    {%- elsif section.settings.fallback_desc != blank -%}
+      <p class="litpet-collection-hero__desc">{{ section.settings.fallback_desc }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-collection-hero { position: relative; padding-block: var(--space-12); }
+@media (min-width: 640px) { .litpet-collection-hero { padding-block: var(--space-16); } }
+@media (min-width: 1024px) { .litpet-collection-hero { padding-block: var(--space-20); } }
+
+.litpet-collection-hero__inner { position: relative; z-index: 1; max-width: 768px; margin-inline: auto; text-align: center; }
+.litpet-collection-hero__title { margin: var(--space-3) 0; }
+.litpet-collection-hero__desc {
+  max-width: 36rem;
+  margin-inline: auto;
+  color: hsl(var(--muted-foreground));
+  line-height: var(--lh-loose);
+}
+.litpet-collection-hero__desc p { margin: 0 0 var(--space-3); }
+
+.litpet-collection-hero--with-image { color: hsl(var(--foreground)); }
+.litpet-collection-hero__media {
+  position: absolute; inset: 0;
+  overflow: hidden;
+}
+.litpet-collection-hero__img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.litpet-collection-hero__tint {
+  position: absolute; inset: 0;
+  background-color: hsl(var(--background) / 0.55);
+}
+.litpet-collection-hero__eyebrow--on-image { color: hsl(var(--primary)); }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Collection hero",
+  "tag": "section",
+  "class": "section-collection-hero",
+  "settings": [
+    { "type": "text", "id": "eyebrow_default", "label": "Eyebrow (fallback)", "default": "The full range" },
+    { "type": "textarea", "id": "fallback_desc", "label": "Description (fallback when collection has none)", "default": "Vet-led, evidence-backed formulas blending Traditional Chinese Medicine with modern science — made in the UK for dogs and cats." },
+    { "type": "checkbox", "id": "show_image", "label": "Show banner image", "default": true },
+    { "type": "image_picker", "id": "fallback_image", "label": "Banner image (fallback if collection image is empty)" }
+  ],
+  "enabled_on": { "templates": ["collection"] }
+}
+{% endschema %}

@@ -1,0 +1,64 @@
+{%- liquid
+  assign heading_part1 = section.settings.heading_part1
+  assign heading_italic = section.settings.heading_italic
+  assign body = section.settings.body
+-%}
+
+<section class="litpet-section section-cream litpet-editorial-quote" data-reveal {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-editorial-quote__inner">
+    {%- if heading_part1 != blank or heading_italic != blank -%}
+      <h2 class="litpet-h2 litpet-editorial-quote__heading">
+        {{ heading_part1 }}
+        {%- if heading_italic != blank -%}
+          <em class="litpet-editorial-quote__em">{{ heading_italic }}</em>
+        {%- endif -%}
+      </h2>
+    {%- endif -%}
+    {%- if body != blank -%}
+      <p class="litpet-body litpet-muted litpet-editorial-quote__body">{{ body }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-editorial-quote__inner {
+  max-width: 340px;
+  text-align: center;
+  padding-block: 0;
+}
+.litpet-editorial-quote__heading { line-height: 1.25; }
+.litpet-editorial-quote__em { font-style: italic; font-weight: 700; }
+.litpet-editorial-quote__body { line-height: var(--lh-loose); margin-top: var(--space-4); }
+@media (min-width: 640px) { .litpet-editorial-quote__inner { max-width: 512px; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Editorial quote",
+  "tag": "section",
+  "class": "section-editorial-quote",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading_part1",
+      "label": "Heading (plain)",
+      "default": "Our supplements nourish your pet from the root — "
+    },
+    {
+      "type": "text",
+      "id": "heading_italic",
+      "label": "Heading (italic emphasis)",
+      "default": "not just the symptom."
+    },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "Body copy",
+      "default": "Every LitPet formula combines the power of Traditional Chinese Medicine with modern veterinary science, so your pet doesn't just feel better — they stay better."
+    }
+  ],
+  "presets": [
+    { "name": "Editorial quote" }
+  ]
+}
+{% endschema %}

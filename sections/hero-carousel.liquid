@@ -1,0 +1,440 @@
+{%- liquid
+  assign sticky_id = 'LitpetHero-' | append: section.id
+  assign overlay_darkness = section.settings.overlay_darkness | default: 45
+  assign mid_stop = overlay_darkness | times: 0.22 | round
+-%}
+
+{%- if section.settings.show_section -%}
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  }
+  #shopify-section-{{ section.id }} .litpet-hero__copy {
+    text-align: {{ section.settings.content_alignment }};
+    align-items: {% if section.settings.content_alignment == 'center' %}center{% elsif section.settings.content_alignment == 'right' %}flex-end{% else %}flex-start{% endif %};
+  }
+  #shopify-section-{{ section.id }} .litpet-hero__overlay:not(.litpet-hero__overlay--plain) {
+    background-image: linear-gradient(to bottom, rgba(0,0,0,{{ overlay_darkness }}%) 0%, rgba(0,0,0,{{ mid_stop }}%) 50%, rgba(0,0,0,0) 100%);
+  }
+  @media (min-width: 640px) {
+    #shopify-section-{{ section.id }} .litpet-hero__overlay:not(.litpet-hero__overlay--plain) {
+      background-image: linear-gradient(to right, rgba(0,0,0,{{ overlay_darkness }}%) 0%, rgba(0,0,0,{{ mid_stop }}%) 50%, rgba(0,0,0,0) 100%);
+    }
+  }
+{%- endstyle -%}
+
+<section
+  class="litpet-hero"
+  id="{{ sticky_id }}"
+  aria-roledescription="carousel"
+  aria-label="Hero banners"
+  data-litpet-carousel
+  data-autoplay-ms="{{ section.settings.autoplay_ms | default: 5500 }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="litpet-hero__viewport" data-litpet-carousel-viewport>
+    <div class="litpet-hero__track" data-litpet-carousel-track>
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign slide_kind = block.settings.slide_kind | default: 'overlay'
+          assign href        = block.settings.href
+          assign alt         = block.settings.alt | default: block.settings.heading_line1
+          assign object_pos  = block.settings.object_position | default: 'center'
+          assign first       = forloop.first
+
+          assign desktop_url = ''
+          if block.settings.desktop_image != blank
+            assign desktop_url = block.settings.desktop_image | image_url: width: 2400
+          elsif block.settings.desktop_image_asset != blank
+            assign desktop_url = block.settings.desktop_image_asset | asset_url
+          endif
+
+          assign mobile_url = ''
+          if block.settings.mobile_image != blank
+            assign mobile_url = block.settings.mobile_image | image_url: width: 1080
+          elsif block.settings.mobile_image_asset != blank
+            assign mobile_url = block.settings.mobile_image_asset | asset_url
+          endif
+          if mobile_url == blank
+            assign mobile_url = desktop_url
+          endif
+        -%}
+        <div class="litpet-hero__slide" data-litpet-carousel-slide aria-roledescription="slide" aria-label="Slide {{ forloop.index }} of {{ section.blocks.size }}" {{ block.shopify_attributes }}>
+          {%- if href != blank -%}<a class="litpet-hero__link" href="{{ href }}" aria-label="{{ alt | escape }}">{%- endif -%}
+
+          {%- if slide_kind == 'flat' -%}
+            <picture class="litpet-hero__picture">
+              {%- if desktop_url != blank -%}
+                <source media="(min-width: 768px)" srcset="{{ desktop_url }}">
+              {%- endif -%}
+              {%- if mobile_url != blank -%}
+                <img
+                  src="{{ mobile_url }}"
+                  alt="{{ alt | escape }}"
+                  {% if first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                  width="1080" height="1080"
+                  class="litpet-hero__img"
+                  style="--litpet-hero-position: {{ object_pos }};"
+                >
+              {%- endif -%}
+            </picture>
+          {%- else -%}
+            <picture class="litpet-hero__picture">
+              {%- if desktop_url != blank -%}
+                <source media="(min-width: 768px)" srcset="{{ desktop_url }}">
+              {%- endif -%}
+              {%- if mobile_url != blank -%}
+                <img
+                  src="{{ mobile_url }}"
+                  alt="{{ alt | escape }}"
+                  {% if first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                  width="1080" height="1080"
+                  class="litpet-hero__img"
+                  style="--litpet-hero-position: {{ object_pos }};"
+                >
+              {%- endif -%}
+            </picture>
+
+            <div class="litpet-hero__overlay{% if block.settings.overlay_tint == 'none' %} litpet-hero__overlay--plain{% endif %}"{% if block.settings.text_color != blank %} style="color: {{ block.settings.text_color }};"{% endif %}>
+              <div class="litpet-hero__copy">
+                {%- if block.settings.eyebrow != blank -%}
+                  <p class="litpet-eyebrow litpet-hero__eyebrow">{{ block.settings.eyebrow }}</p>
+                {%- endif -%}
+                {%- if block.settings.heading_line1 != blank or block.settings.heading_italic != blank -%}
+                  <h1 class="litpet-hero__heading">
+                    {%- if block.settings.heading_line1 != blank -%}
+                      {%- assign heading_lines = block.settings.heading_line1 | split: '|' -%}
+                      {%- for heading_line in heading_lines -%}
+                        {%- assign heading_line_trim = heading_line | strip -%}
+                        {%- if heading_line_trim != blank -%}
+                          <span class="litpet-hero__heading-line">{{ heading_line_trim }}</span>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    {%- endif -%}
+                    {%- if block.settings.heading_italic != blank -%}
+                      <em class="litpet-hero__heading-italic">{{ block.settings.heading_italic }}</em>
+                    {%- endif -%}
+                  </h1>
+                {%- endif -%}
+                {%- if block.settings.body != blank -%}
+                  <p class="litpet-hero__body">{{ block.settings.body }}</p>
+                {%- endif -%}
+                {%- if block.settings.cta_label != blank and block.settings.cta_href != blank -%}
+                  <a href="{{ block.settings.cta_href }}" class="litpet-btn litpet-btn-accent litpet-btn-pill litpet-btn-lg litpet-hero__cta">
+                    {{ block.settings.cta_label }}
+                  </a>
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endif -%}
+
+          {%- if href != blank -%}</a>{%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- if section.blocks.size > 1 -%}
+    <div class="litpet-hero__dots" role="tablist" aria-label="Hero slides" data-litpet-carousel-dots>
+      {%- for block in section.blocks -%}
+        <button
+          type="button"
+          class="litpet-hero__dot"
+          data-litpet-carousel-dot
+          data-index="{{ forloop.index0 }}"
+          aria-label="Show slide {{ forloop.index }}"
+          {% if forloop.first %}aria-current="true"{% endif %}
+        ></button>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</section>
+{%- endif -%}
+
+{%- stylesheet -%}
+.litpet-hero { position: relative; width: 100%; overflow: hidden; background-color: hsl(var(--background)); }
+/* pan-y tells the browser we handle horizontal swipes so vertical scroll stays native */
+.litpet-hero__viewport { overflow: hidden; touch-action: pan-y; }
+.litpet-hero__track {
+  display: flex;
+  transition: transform 500ms var(--ease);
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.litpet-hero__slide {
+  flex: 0 0 100%;
+  position: relative;
+}
+.litpet-hero__link { display: block; color: inherit; text-decoration: none; }
+
+.litpet-hero__picture { display: block; aspect-ratio: 3 / 4; width: 100%; height: 100%; }
+.litpet-hero__img { width: 100%; height: 100%; object-fit: cover; object-position: bottom; display: block; pointer-events: none; }
+.litpet-hero__img[style*="--litpet-hero-position"] { object-position: bottom; }
+
+.litpet-hero__overlay {
+  position: absolute; inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: var(--space-6) var(--space-5);
+  background-image: linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.10) 50%, rgba(0,0,0,0) 100%);
+  color: var(--color-white);
+}
+/* Light-background slides: no dark gradient, no text-shadow — text colour
+   comes from the slide's "Overlay text colour" setting (e.g. brand brown). */
+.litpet-hero__overlay--plain { background-image: none; }
+.litpet-hero__overlay--plain .litpet-hero__heading,
+.litpet-hero__overlay--plain .litpet-hero__body { text-shadow: none; }
+.litpet-hero__copy {
+  max-width: 32rem;
+  display: flex; flex-direction: column; gap: var(--space-4);
+}
+.litpet-hero__eyebrow { color: hsl(var(--accent)); margin: 0; }
+.litpet-hero__heading {
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 8vw, 64px);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.litpet-hero__heading-line { display: block; }
+.litpet-hero__heading-italic {
+  display: block;
+  font-style: italic;
+  font-weight: 700;
+}
+.litpet-hero__body {
+  max-width: 28rem;
+  font-size: var(--fs-body);
+  line-height: var(--lh-normal);
+  margin: 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.litpet-hero__cta {
+  align-self: flex-start;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  background-color: rgb(165, 114, 74);
+  border-color: rgb(165, 114, 74);
+  color: #fff;
+}
+
+/* Dot navigation */
+.litpet-hero__dots {
+  position: absolute; left: 50%;
+  bottom: var(--space-3);
+  transform: translateX(-50%);
+  display: flex; gap: 8px;
+  z-index: 2;
+}
+.litpet-hero__dot {
+  width: 8px; height: 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background-color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  padding: 0;
+  transition: width var(--duration-base) var(--ease), background-color var(--duration-base) var(--ease);
+}
+.litpet-hero__dot[aria-current="true"] {
+  width: 24px;
+  background-color: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+}
+
+@media (max-width: 639px) {
+  .litpet-hero__track { align-items: flex-start; }
+
+  .litpet-hero__overlay {
+    align-items: flex-start;
+    padding: var(--space-8) var(--space-5);
+  }
+
+  .litpet-hero__overlay:not(:has(.litpet-hero__heading)) {
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding-top: 48vw;
+  }
+  .litpet-hero__overlay:not(:has(.litpet-hero__heading)) .litpet-hero__cta {
+    align-self: flex-start;
+  }
+
+  .litpet-hero__heading { color: inherit; }
+}
+
+/* Very small phones (<375px): tighten the stack so the headline, body and
+   CTA never crowd each other inside the fixed-aspect hero image. */
+@media (max-width: 374px) {
+  .litpet-hero__overlay { padding: var(--space-6) var(--space-4); }
+  .litpet-hero__copy { gap: var(--space-3); }
+  .litpet-hero__heading { font-size: clamp(22px, 7vw, 30px); }
+  .litpet-hero__body { font-size: 13px; }
+}
+
+@media (min-width: 640px) {
+  .litpet-hero__picture { aspect-ratio: 16 / 9; }
+  .litpet-hero__img { object-position: center; }
+  .litpet-hero__overlay {
+    background-image: linear-gradient(to right, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.10) 50%, rgba(0,0,0,0) 100%);
+    align-items: center;
+    padding: var(--space-10) var(--space-12);
+  }
+  .litpet-hero__dots { bottom: var(--space-5); }
+
+  .litpet-hero__overlay:not(:has(.litpet-hero__heading)) {
+    align-items: flex-end;
+    padding-bottom: 10vw;
+  }
+}
+@media (min-width: 1024px) {
+  .litpet-hero__picture { aspect-ratio: 2.2 / 1; }
+  .litpet-hero__overlay { padding: var(--space-12) var(--space-16); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .litpet-hero__track { transition: none; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Hero carousel",
+  "tag": "section",
+  "class": "section-hero-carousel",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "range",
+      "id": "autoplay_ms",
+      "label": "Autoplay interval (ms, 0 to disable)",
+      "min": 0,
+      "max": 9500,
+      "step": 500,
+      "default": 5500
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Overlay copy alignment",
+      "default": "left",
+      "options": [
+        { "value": "left",   "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right",  "label": "Right" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "overlay_darkness",
+      "label": "Overlay darkness",
+      "info": "Darkens the image behind overlay copy for legibility.",
+      "min": 0, "max": 80, "step": 5, "unit": "%",
+      "default": 45
+    },
+    { "type": "header", "content": "Section" },
+    {
+      "type": "checkbox",
+      "id": "show_section",
+      "label": "Show section",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0, "max": 100, "step": 4, "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0, "max": 100, "step": 4, "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "select",
+          "id": "slide_kind",
+          "label": "Slide type",
+          "default": "overlay",
+          "options": [
+            { "value": "overlay", "label": "Image + overlay copy" },
+            { "value": "flat",    "label": "Image only (no overlay)" }
+          ]
+        },
+        { "type": "image_picker", "id": "desktop_image", "label": "Desktop image (≥768px)" },
+        { "type": "image_picker", "id": "mobile_image",  "label": "Mobile image (<768px)" },
+        { "type": "text", "id": "desktop_image_asset", "label": "OR desktop image — theme asset filename", "info": "Fallback used if no image picked above, e.g. hero-desktop.webp" },
+        { "type": "text", "id": "mobile_image_asset",  "label": "OR mobile image — theme asset filename" },
+        { "type": "text",         "id": "alt",           "label": "Image alt text" },
+        { "type": "url",          "id": "href",          "label": "Slide link" },
+        {
+          "type": "select",
+          "id": "object_position",
+          "label": "Image focal point",
+          "default": "center",
+          "options": [
+            { "value": "top",    "label": "Top" },
+            { "value": "center", "label": "Center" },
+            { "value": "bottom", "label": "Bottom" }
+          ]
+        },
+        { "type": "header", "content": "Overlay copy (overlay slides only)" },
+        { "type": "text",     "id": "eyebrow",        "label": "Eyebrow" },
+        { "type": "text",     "id": "heading_line1",  "label": "Heading (plain)", "info": "Use | to split into separate lines, e.g. New Look|Same Science|Pure Love" },
+        { "type": "text",     "id": "heading_italic", "label": "Heading (italic emphasis)" },
+        { "type": "textarea", "id": "body",           "label": "Body copy" },
+        { "type": "text",     "id": "cta_label",      "label": "CTA label" },
+        { "type": "url",      "id": "cta_href",       "label": "CTA link" },
+        { "type": "color",    "id": "text_color",     "label": "Overlay text colour", "default": "#FFFFFF" },
+        {
+          "type": "select",
+          "id": "overlay_tint",
+          "label": "Overlay tint",
+          "info": "Use None for light-background banners with dark text.",
+          "default": "dark",
+          "options": [
+            { "value": "dark", "label": "Dark gradient (for white text)" },
+            { "value": "none", "label": "None (light background)" }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero carousel",
+      "blocks": [
+        {
+          "type": "slide",
+          "settings": {
+            "slide_kind": "flat",
+            "alt": "LitPet Meaty Mix range — Digest Well, Pawsitive Calm, Urinary Guard, Joint & Mobility, Skin & Coat — surrounded by real ingredients"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "slide_kind": "overlay",
+            "alt": "LitPet products styled with illustrated dog and cat on a warm peach backdrop",
+            "object_position": "bottom",
+            "heading_line1": "Peace of Mind,",
+            "heading_italic": "Made Easy.",
+            "body": "Support your pet's emotional well-being with clean, vet-formulated calming essentials designed to promote a state of relaxed contentment, every single day.",
+            "cta_label": "Shop Pawsitive Calm"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,194 @@
+{% comment %}
+  /cart page. Styled with the litpet design tokens to match the cart drawer
+  (snippets/cart-drawer.liquid). The shared .litpet-cart-item* styles are
+  loaded globally because the drawer is rendered in layout/theme.liquid.
+
+  No JavaScript dependency: quantities are committed via a standard form POST
+  (updates[] + "Update cart"); each line is removed via item.url_to_remove.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/cart
+{% endcomment %}
+
+<section class="litpet-section section-cream litpet-cart-page" {{ section.shopify_attributes }}>
+  <div class="litpet-container">
+    <h1 class="litpet-h1 litpet-cart-page__title">{{ 'cart.title' | t }}</h1>
+
+    {%- if cart.item_count == 0 -%}
+      <div class="litpet-cart-page__empty">
+        <p class="litpet-h3">Your cart is empty</p>
+        <p class="litpet-muted">Start with our bestsellers.</p>
+        <a href="{{ routes.all_products_collection_url }}" class="litpet-btn litpet-btn-primary litpet-btn-pill litpet-btn-lg">
+          Shop all products
+        </a>
+      </div>
+    {%- else -%}
+      <form action="{{ routes.cart_url }}" method="post" class="litpet-cart-page__layout">
+        <div class="litpet-cart-page__items">
+          <ul class="litpet-cart-items litpet-cart-items--page">
+            {%- for item in cart.items -%}
+              <li class="litpet-cart-item litpet-cart-item--page" data-line-key="{{ item.key }}">
+                <a href="{{ item.url }}" class="litpet-cart-item__img" aria-label="{{ item.product.title }}">
+                  {%- if item.image != blank -%}
+                    {{ item.image | image_url: width: 240 | image_tag:
+                      loading: 'lazy', width: 96, height: 96,
+                      alt: item.product.title }}
+                  {%- else -%}
+                    <span class="litpet-cart-item__img-placeholder" aria-hidden="true"></span>
+                  {%- endif -%}
+                </a>
+
+                <div class="litpet-cart-item__body">
+                  <a href="{{ item.url }}" class="litpet-cart-item__title">{{ item.product.title }}</a>
+
+                  {%- unless item.product.has_only_default_variant -%}
+                    <p class="litpet-cart-item__variant">{{ item.variant.title }}</p>
+                  {%- endunless -%}
+
+                  {%- if item.selling_plan_allocation -%}
+                    <p class="litpet-cart-item__plan">{{ item.selling_plan_allocation.selling_plan.name }}</p>
+                  {%- endif -%}
+
+                  <p class="litpet-cart-item__unit litpet-small">{{ item.final_price | money }} each</p>
+
+                  <div class="litpet-cart-item__bottom">
+                    <div class="litpet-qty litpet-qty--page" role="group" aria-label="Quantity for {{ item.product.title }}">
+                      <input
+                        type="number"
+                        class="litpet-qty__input"
+                        name="updates[]"
+                        value="{{ item.quantity }}"
+                        min="0"
+                        inputmode="numeric"
+                        aria-label="Quantity for {{ item.product.title }}"
+                      >
+                    </div>
+
+                    <p class="litpet-cart-item__price">
+                      {%- if item.original_line_price > item.final_line_price -%}
+                        <span class="litpet-cart-item__price-was">{{ item.original_line_price | money }}</span>
+                      {%- endif -%}
+                      {{ item.final_line_price | money }}
+                    </p>
+                  </div>
+                </div>
+
+                <a
+                  href="{{ item.url_to_remove }}"
+                  class="litpet-cart-item__remove"
+                  aria-label="Remove {{ item.product.title }} from cart"
+                >
+                  {% render 'icon', icon: 'trash', size: 16 %}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+
+          <div class="litpet-cart-page__actions">
+            <a href="{{ routes.all_products_collection_url }}" class="litpet-cart-page__continue litpet-small">
+              &larr; Continue shopping
+            </a>
+            <button type="submit" name="update" class="litpet-btn litpet-btn-outline litpet-btn-pill">
+              Update cart
+            </button>
+          </div>
+        </div>
+
+        <aside class="litpet-cart-page__summary">
+          <h2 class="litpet-h3 litpet-cart-page__summary-title">Order summary</h2>
+          <div class="litpet-cart-page__summary-row">
+            <span class="litpet-small">Subtotal</span>
+            <span class="litpet-h3 litpet-cart-page__subtotal">{{ cart.total_price | money }}</span>
+          </div>
+          <p class="litpet-small litpet-muted">Shipping &amp; taxes calculated at checkout.</p>
+          <button type="submit" name="checkout" class="litpet-btn litpet-btn-primary litpet-btn-pill litpet-btn-block litpet-btn-lg">
+            Checkout
+          </button>
+        </aside>
+      </form>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-cart-page__title { margin-bottom: var(--space-8); }
+
+.litpet-cart-page__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding-block: var(--space-12);
+}
+
+.litpet-cart-page__layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  align-items: start;
+}
+@media (min-width: 768px) {
+  .litpet-cart-page__layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--space-10);
+  }
+}
+
+.litpet-cart-items--page { gap: var(--space-3); }
+
+.litpet-cart-item--page { grid-template-columns: 96px 1fr auto; }
+.litpet-cart-item--page .litpet-cart-item__img { width: 96px; height: 96px; }
+
+.litpet-cart-item__unit { margin: var(--space-1) 0 0; }
+
+.litpet-cart-item__price-was {
+  text-decoration: line-through;
+  color: hsl(var(--muted-foreground));
+  font-weight: var(--fw-regular);
+  margin-right: var(--space-1);
+}
+
+/* Standalone quantity field on the page (no JS +/- buttons). */
+.litpet-qty--page { padding-inline: var(--space-2); }
+.litpet-qty--page .litpet-qty__input { width: 52px; }
+
+.litpet-cart-page__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-top: var(--space-6);
+}
+.litpet-cart-page__continue { color: hsl(var(--muted-foreground)); }
+.litpet-cart-page__continue:hover { color: hsl(var(--foreground)); text-decoration: underline; }
+
+.litpet-cart-page__summary {
+  background-color: var(--color-white);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+@media (min-width: 768px) {
+  .litpet-cart-page__summary { position: sticky; top: var(--space-6); }
+}
+.litpet-cart-page__summary-title { margin: 0; }
+.litpet-cart-page__summary-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: var(--space-4);
+  border-top: 1px solid hsl(var(--border));
+}
+.litpet-cart-page__subtotal { margin: 0; }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "t:general.cart",
+  "settings": []
+}
+{% endschema %}

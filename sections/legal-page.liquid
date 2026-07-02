@@ -1,0 +1,56 @@
+{%- liquid
+  assign updated = section.settings.last_updated | default: page.metafields.litpet.last_updated
+-%}
+
+<section class="litpet-section section-warm-gray litpet-legal__hero" {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-center">
+    <h1 class="litpet-h1">{{ page.title }}</h1>
+    {%- if updated != blank -%}
+      <p class="litpet-small litpet-muted">Last updated: {{ updated }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+<section class="litpet-section litpet-legal__body">
+  <div class="litpet-container">
+    <div class="litpet-legal__prose">
+      {{ page.content }}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-legal__hero { padding-block: var(--space-12); }
+.litpet-legal__body { padding-top: var(--space-8); }
+.litpet-legal__prose {
+  max-width: 48rem;
+  margin-inline: auto;
+  line-height: var(--lh-loose);
+  color: hsl(var(--foreground));
+}
+.litpet-legal__prose h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: var(--fw-semibold);
+  margin: var(--space-8) 0 var(--space-3);
+}
+.litpet-legal__prose h3 { font-size: 16px; font-weight: var(--fw-semibold); margin: var(--space-5) 0 var(--space-2); }
+.litpet-legal__prose p { margin: 0 0 var(--space-4); color: hsl(var(--muted-foreground)); }
+.litpet-legal__prose ul,
+.litpet-legal__prose ol { margin: 0 0 var(--space-4); padding-left: var(--space-5); color: hsl(var(--muted-foreground)); }
+.litpet-legal__prose li { margin-bottom: var(--space-2); }
+.litpet-legal__prose a { color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: 2px; }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Legal page",
+  "tag": "section",
+  "class": "section-legal-page",
+  "settings": [
+    { "type": "text", "id": "last_updated", "label": "Last updated", "default": "April 2026" },
+    { "type": "paragraph", "content": "The page body is driven by the Shopify Page content — edit it in Admin → Content → Pages. Use H2/H3/paragraph/list formatting." }
+  ],
+  "enabled_on": { "templates": ["page"] }
+}
+{% endschema %}

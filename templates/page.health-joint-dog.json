@@ -1,0 +1,88 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "health-need",
+      "blocks": {
+        "hero": {
+          "type": "hero",
+          "settings": {
+            "back_text": "Back to shop",
+            "back_url": "/collections/all",
+            "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewbox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9.3 14.7l5.4-5.4\"></path><circle cx=\"7.6\" cy=\"15.1\" r=\"1.9\"></circle><circle cx=\"8.9\" cy=\"16.4\" r=\"1.9\"></circle><circle cx=\"16.4\" cy=\"8.9\" r=\"1.9\"></circle><circle cx=\"15.1\" cy=\"7.6\" r=\"1.9\"></circle></svg>",
+            "title": "Joint & Mobility for dogs",
+            "subtitle": "Supporting your dog's active, comfortable life",
+            "body": "<p>Joint stiffness and reduced mobility are common in dogs, especially as they age or in larger breeds. Targeted nutritional support can help maintain healthy cartilage, reduce discomfort, and keep your dog moving freely.</p><p>Our joint and mobility range is formulated with veterinary-grade ingredients like glucosamine, chondroitin, and omega-3 fatty acids to support joint function naturally.</p>",
+            "btn1_text": "Shop Products",
+            "btn1_url": "#products",
+            "btn2_text": "Take the DMI Assessment",
+            "btn2_url": "/pages/dmi-tool"
+          }
+        },
+        "signs": {
+          "type": "signs",
+          "settings": {
+            "heading": "Signs to Watch For in dogs",
+            "items": "Difficulty getting up or lying down\nReluctance to jump or climb stairs\nStiffness after rest or exercise\nLimping or favouring one leg\nReduced activity or playfulness"
+          }
+        },
+        "products": {
+          "type": "products",
+          "settings": {
+            "heading": "Recommended Products",
+            "subhead": "Vet-formulated supplements specifically chosen to support joint & mobility in dogs.",
+            "product_1": "bone-boost-joints-care-meaty-mix",
+            "badge_1": "Best for Joints",
+            "blurb_1": "Bone & joint paste with eggshell, turmeric, collagen, glucosamine and chondroitin.",
+            "product_2": "body-balance-weight-and-wellness-support-powder",
+            "badge_2": "",
+            "blurb_2": "Comprehensive metabolic and weight support that aids overall mobility.",
+            "product_3": "",
+            "badge_3": "",
+            "blurb_3": ""
+          }
+        },
+        "why": {
+          "type": "why",
+          "settings": {
+            "heading": "Why Choose LitPet?",
+            "t1": "Vet-Formulated",
+            "d1": "Formulated to support your dog's wellbeing with veterinary-grade ingredients.",
+            "t2": "Natural Ingredients",
+            "d2": "Evidence-based botanicals and nutrients — no fillers, no nasties.",
+            "t3": "Fast Delivery",
+            "d3": "Free UK shipping on orders over £30. Delivered to your door in 2–3 days."
+          }
+        },
+        "cta": {
+          "type": "cta",
+          "settings": {
+            "heading": "Not Sure Which Product Is Right?",
+            "body": "<p>Take our free Doggy DMI assessment to get a personalised recommendation based on your dog's specific needs.</p>",
+            "btn_text": "Start Free Assessment",
+            "btn_url": "/pages/dmi-tool"
+          }
+        }
+      },
+      "block_order": [
+        "hero",
+        "signs",
+        "products",
+        "why",
+        "cta"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

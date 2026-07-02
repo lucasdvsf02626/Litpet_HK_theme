@@ -1,0 +1,32 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "stockists",
+      "blocks": {
+        "s1": { "type": "stockist", "settings": { "name": "Paws & Whiskers Pet Store", "region": "England", "address": "14 High Street\nBristol BS1 2AB", "phone": "0117 000 0000", "website_url": "https://example.com", "website_label": "Visit website" } },
+        "s2": { "type": "stockist", "settings": { "name": "The Pet Pantry", "region": "England", "address": "8 Market Square\nLeeds LS1 5DR", "phone": "0113 000 0000", "website_url": "https://example.com", "website_label": "Visit website" } },
+        "s3": { "type": "stockist", "settings": { "name": "Highland Pet Supplies", "region": "Scotland", "address": "22 Castle Road\nEdinburgh EH1 2NG", "phone": "0131 000 0000", "website_url": "https://example.com", "website_label": "Visit website" } },
+        "s4": { "type": "stockist", "settings": { "name": "LitPet on Amazon UK", "region": "Online", "address": "Available for nationwide delivery", "website_url": "https://example.com", "website_label": "Shop online" } }
+      },
+      "block_order": ["s1", "s2", "s3", "s4"],
+      "settings": {
+        "heading": "Our Stockists",
+        "intro": "<p>Find LitPet at trusted pet retailers and clinics near you.</p>",
+        "show_cta": true,
+        "cta_heading": "Become a stockist",
+        "cta_text": "Interested in stocking LitPet in your shop or clinic? We'd love to hear from you.",
+        "cta_label": "Get in touch"
+      }
+    }
+  },
+  "order": ["main"]
+}

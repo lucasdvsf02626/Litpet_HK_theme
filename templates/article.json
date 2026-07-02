@@ -1,0 +1,23 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "body": {
+      "type": "article-body",
+      "settings": {
+        "cta_heading": "Find what your dog needs.",
+        "cta_body": "Take a 2-minute assessment and get a vet-formulated match.",
+        "cta_label": "Take the Doggy DMI"
+      }
+    },
+    "newsletter": { "type": "newsletter", "settings": {} }
+  },
+  "order": ["body", "newsletter"]
+}

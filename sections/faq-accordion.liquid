@@ -1,0 +1,163 @@
+{%- liquid
+  assign categories = 'All,Products,Subscriptions,Shipping,Returns,Ingredients' | split: ','
+-%}
+
+<section class="litpet-section litpet-faq" {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-faq__inner">
+
+    <div class="litpet-faq__controls" data-litpet-faq>
+      <label class="litpet-faq__search">
+        <span class="litpet-sr-only">Search FAQs</span>
+        {% render 'icon', icon: 'search', size: 16, classes: 'litpet-faq__search-icon' %}
+        <input type="search" placeholder="{{ section.settings.search_placeholder }}" data-litpet-faq-search>
+      </label>
+      <div class="litpet-faq__pills" role="tablist" aria-label="FAQ categories">
+        {%- for cat in categories -%}
+          <button type="button" class="litpet-faq__pill{% if forloop.first %} is-active{% endif %}" data-litpet-faq-cat="{{ cat | strip }}">{{ cat | strip }}</button>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <div class="litpet-faq__list" data-litpet-faq-list></div>
+    <p class="litpet-center litpet-muted litpet-faq__empty" data-litpet-faq-empty hidden>No questions match your search. Try a different keyword.</p>
+  </div>
+</section>
+
+<script>
+(function () {
+  var section = document.currentScript.previousElementSibling;
+  var root  = section.querySelector('[data-litpet-faq]');
+  var list  = section.querySelector('[data-litpet-faq-list]');
+  var empty = section.querySelector('[data-litpet-faq-empty]');
+  if (!list) return;
+
+  var assetUrl = '{{ 'faqs.json' | asset_url }}';
+  var state = { all: [], q: '', cat: 'All' };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+    return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); }
+
+  function item(it, i) {
+    var open = i === 0;
+    return '<div class="litpet-faq__item" data-open="' + open + '">' +
+      '<button type="button" class="litpet-faq__trigger" aria-expanded="' + open + '" data-litpet-faq-trigger>' +
+        '<span>' + esc(it.question) + '</span>' +
+        '<svg class="litpet-faq__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+      '</button>' +
+      '<div class="litpet-faq__panel"><div class="litpet-faq__panel-inner">' + esc(it.answer) + '</div></div>' +
+    '</div>';
+  }
+
+  function bind() {
+    list.querySelectorAll('[data-litpet-faq-trigger]').forEach(function (trigger) {
+      trigger.addEventListener('click', function () {
+        var wrap = trigger.closest('.litpet-faq__item');
+        var isOpen = wrap.getAttribute('data-open') === 'true';
+        wrap.setAttribute('data-open', isOpen ? 'false' : 'true');
+        trigger.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+      });
+    });
+  }
+
+  function render() {
+    var q = state.q.toLowerCase();
+    var filtered = state.all.filter(function (it) {
+      var matchCat = state.cat === 'All' || it.category === state.cat;
+      var matchQ = !q || (
+        (it.question||'').toLowerCase().indexOf(q) > -1 ||
+        (it.answer||'').toLowerCase().indexOf(q) > -1
+      );
+      return matchCat && matchQ;
+    });
+    list.innerHTML = filtered.map(item).join('');
+    if (empty) empty.hidden = filtered.length > 0;
+    bind();
+  }
+
+  fetch(assetUrl, { credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (data) { state.all = Array.isArray(data) ? data : []; render(); })
+    .catch(function () { list.innerHTML = '<p class="litpet-muted litpet-center">FAQ data unavailable.</p>'; });
+
+  var searchInput = root.querySelector('[data-litpet-faq-search]');
+  if (searchInput) searchInput.addEventListener('input', function () { state.q = this.value; render(); });
+  root.querySelectorAll('[data-litpet-faq-cat]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      root.querySelectorAll('[data-litpet-faq-cat]').forEach(function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      state.cat = btn.getAttribute('data-litpet-faq-cat');
+      render();
+    });
+  });
+})();
+</script>
+
+{%- stylesheet -%}
+.litpet-faq__inner { max-width: 768px; margin-inline: auto; }
+.litpet-faq__controls {
+  position: sticky; top: 72px; z-index: 10;
+  background-color: hsl(var(--background));
+  padding-block: var(--space-4);
+  display: flex; flex-direction: column; gap: var(--space-3);
+}
+.litpet-faq__search { position: relative; display: block; }
+.litpet-faq__search-icon { position: absolute; left: var(--space-3); top: 50%; transform: translateY(-50%); color: hsl(var(--muted-foreground)); }
+.litpet-faq__search input {
+  width: 100%; min-height: var(--touch-min);
+  padding: var(--space-3) var(--space-4) var(--space-3) 40px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-pill);
+  background-color: var(--color-white);
+  font: inherit;
+}
+.litpet-faq__pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.litpet-faq__pill {
+  padding: 6px 14px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: inherit; font-size: var(--fs-small);
+  cursor: pointer;
+  transition: all var(--duration-base) var(--ease);
+}
+.litpet-faq__pill.is-active { background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--primary)); }
+
+.litpet-faq__list { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-4); }
+.litpet-faq__item {
+  background-color: var(--color-white);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.litpet-faq__trigger {
+  display: flex; width: 100%; align-items: center; justify-content: space-between;
+  padding: var(--space-4);
+  background: transparent; border: 0; cursor: pointer;
+  font-family: var(--font-body); font-weight: var(--fw-semibold); font-size: 14px;
+  text-align: left; color: hsl(var(--foreground));
+}
+.litpet-faq__trigger:hover { color: hsl(var(--primary)); }
+.litpet-faq__trigger > span:first-child { padding-right: var(--space-3); }
+.litpet-faq__chevron { flex-shrink: 0; transition: transform var(--duration-base) var(--ease); }
+.litpet-faq__item[data-open="true"] .litpet-faq__chevron { transform: rotate(180deg); }
+.litpet-faq__panel { overflow: hidden; max-height: 0; transition: max-height var(--duration-slow) var(--ease); }
+.litpet-faq__item[data-open="true"] .litpet-faq__panel { max-height: 600px; }
+.litpet-faq__panel-inner {
+  padding: 0 var(--space-4) var(--space-4);
+  font-size: 14px; color: hsl(var(--muted-foreground)); line-height: var(--lh-loose);
+}
+.litpet-faq__empty { padding: var(--space-12) var(--space-4); }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "FAQ accordion",
+  "tag": "section",
+  "class": "section-faq-accordion",
+  "settings": [
+    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search questions…" },
+    { "type": "paragraph", "content": "FAQ entries load from assets/faqs.json (15 entries). Edit that file to change the data." }
+  ],
+  "enabled_on": { "templates": ["page"] }
+}
+{% endschema %}

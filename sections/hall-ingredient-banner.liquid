@@ -1,0 +1,36 @@
+{%- liquid
+  assign art_url = ''
+  if section.settings.image != blank
+    assign art_url = section.settings.image | image_url: width: 1600
+  elsif section.settings.image_asset != blank
+    assign art_url = section.settings.image_asset | asset_url
+  endif
+-%}
+{{ 'hall-of-herbs.css' | asset_url | stylesheet_tag }}
+<section class="hall-section hall-ingbanner" data-reveal {{ section.shopify_attributes }}>
+  <div class="litpet-container hall-ingbanner__grid">
+    <div class="hall-ingbanner__art-wrap">
+      {%- if art_url != blank -%}
+        <img class="hall-ingbanner__art" src="{{ art_url }}" alt="{{ section.settings.alt | escape }}" loading="lazy">
+      {%- endif -%}
+    </div>
+    {%- if section.settings.body != blank -%}
+      <div class="hall-ingbanner__copy">{{ section.settings.body }}</div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hall ingredient banner",
+  "tag": "section",
+  "class": "section-hall-ingbanner",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Botanical artwork" },
+    { "type": "text", "id": "image_asset", "label": "OR artwork — theme asset filename", "info": "e.g. hall-ingredient-banner.jpg" },
+    { "type": "text", "id": "alt", "label": "Artwork alt text" },
+    { "type": "richtext", "id": "body", "label": "Copy", "info": "Splits into two columns on desktop.", "default": "<p>Our ingredients are chosen the way a herbalist would choose them — by origin, by season, and by the part of the plant that carries its strength. Each one is traceable from field to formula.</p><p>This page is a placeholder for your full ingredient story. Replace this copy with the sourcing, heritage and quality narrative you want pet owners to read.</p>" }
+  ],
+  "presets": [ { "name": "Hall ingredient banner" } ]
+}
+{% endschema %}

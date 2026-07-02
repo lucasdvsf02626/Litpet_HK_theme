@@ -1,0 +1,63 @@
+{%- liquid
+  assign bg = section.settings.bg_style
+-%}
+
+<section class="litpet-section section-{{ bg }} litpet-cta-banner" data-reveal {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-cta-banner__inner">
+    {%- if section.settings.eyebrow != blank -%}<p class="litpet-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+    {%- if section.settings.heading != blank -%}
+      <h2 class="litpet-h2 litpet-cta-banner__heading">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+    {%- if section.settings.body != blank -%}
+      <p class="litpet-cta-banner__body">{{ section.settings.body }}</p>
+    {%- endif -%}
+    {%- if section.settings.cta1_label != blank or section.settings.cta2_label != blank -%}
+      <div class="litpet-cta-banner__ctas">
+        {%- if section.settings.cta1_label != blank -%}
+          <a href="{{ section.settings.cta1_url | default: '#' }}" class="litpet-btn litpet-btn-accent litpet-btn-pill litpet-btn-lg">{{ section.settings.cta1_label }}</a>
+        {%- endif -%}
+        {%- if section.settings.cta2_label != blank -%}
+          <a href="{{ section.settings.cta2_url | default: '#' }}" class="litpet-btn litpet-btn-outline litpet-btn-pill litpet-btn-lg">{{ section.settings.cta2_label }}</a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-cta-banner__inner { max-width: 36rem; margin-inline: auto; text-align: center; }
+.litpet-cta-banner__heading { margin: var(--space-2) 0 var(--space-3); }
+.litpet-cta-banner__body { color: hsl(var(--muted-foreground)); line-height: var(--lh-loose); }
+.section-dark .litpet-cta-banner__body { color: hsl(var(--background) / 0.85); }
+.section-dark .litpet-cta-banner__heading { color: var(--color-white); }
+.section-dark .litpet-cta-banner .litpet-btn-outline { color: var(--color-white); border-color: hsl(var(--background) / 0.45); }
+.section-dark .litpet-cta-banner .litpet-btn-outline:hover { background-color: var(--color-white); color: hsl(var(--dark-brown-deep)); border-color: var(--color-white); }
+.litpet-cta-banner__ctas { display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap; margin-top: var(--space-6); }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "CTA banner",
+  "tag": "section",
+  "class": "section-cta-banner",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "textarea", "id": "body", "label": "Body" },
+    { "type": "text", "id": "cta1_label", "label": "Primary CTA label" },
+    { "type": "url",  "id": "cta1_url",   "label": "Primary CTA link" },
+    { "type": "text", "id": "cta2_label", "label": "Secondary CTA label" },
+    { "type": "url",  "id": "cta2_url",   "label": "Secondary CTA link" },
+    {
+      "type": "select", "id": "bg_style", "label": "Background", "default": "dark",
+      "options": [
+        { "value": "dark",      "label": "Dark brown" },
+        { "value": "warm-gray", "label": "Warm gray" },
+        { "value": "cream",     "label": "Cream" },
+        { "value": "white",     "label": "White" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "CTA banner" } ]
+}
+{% endschema %}

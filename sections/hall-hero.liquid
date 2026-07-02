@@ -1,0 +1,43 @@
+{%- liquid
+  assign hero_url = ''
+  if section.settings.image != blank
+    assign hero_url = section.settings.image | image_url: width: 2400
+  elsif section.settings.image_asset != blank
+    assign hero_url = section.settings.image_asset | asset_url
+  endif
+-%}
+{{ 'hall-of-herbs.css' | asset_url | stylesheet_tag }}
+<section class="hall-hero" data-reveal {{ section.shopify_attributes }}>
+  {%- if hero_url != blank -%}
+    <div class="hall-hero__media">
+      <img src="{{ hero_url }}" alt="{{ section.settings.heading | escape }}" loading="eager" fetchpriority="high">
+    </div>
+  {%- endif -%}
+  <div class="hall-hero__overlay">
+    <div class="litpet-container">
+      <div class="hall-hero__content">
+        {%- if section.settings.heading != blank -%}
+          <h1 class="hall-hero__title">{{ section.settings.heading | newline_to_br }}</h1>
+        {%- endif -%}
+        {%- if section.settings.tagline != blank -%}
+          <p class="hall-hero__tagline">{{ section.settings.tagline }}</p>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hall hero",
+  "tag": "section",
+  "class": "section-hall-hero",
+  "settings": [
+    { "type": "textarea", "id": "heading", "label": "Heading", "info": "Each new line becomes a separate line in the title.", "default": "The Hall of\nA Hundred\nHerbs" },
+    { "type": "text", "id": "tagline", "label": "Tagline", "default": "ROOTED IN NATURE, REFINED BY SCIENCE" },
+    { "type": "image_picker", "id": "image", "label": "Background image" },
+    { "type": "text", "id": "image_asset", "label": "OR background image — theme asset filename", "info": "e.g. hall-hero.jpg" }
+  ],
+  "presets": [ { "name": "Hall hero" } ]
+}
+{% endschema %}

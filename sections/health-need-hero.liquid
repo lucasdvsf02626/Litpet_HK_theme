@@ -1,0 +1,199 @@
+{%- liquid
+  assign collection = collection
+  assign show_back = section.settings.show_back_link
+  assign back_url = section.settings.back_url | default: routes.all_products_collection_url
+  assign icon = section.settings.icon | default: 'paw'
+  assign dmi_href = section.settings.dmi_cta_href | default: settings.dmi_tool_url
+
+  assign signs_dog_csv = section.settings.signs_dog
+  assign signs_cat_csv = section.settings.signs_cat
+
+  assign sub_dog = section.settings.subtitle_dog
+  assign sub_cat = section.settings.subtitle_cat
+  assign desc_dog = section.settings.description_dog
+  assign desc_cat = section.settings.description_cat
+-%}
+
+<section
+  class="litpet-health-hero"
+  data-litpet-health-hero
+  data-pet-default="{{ section.settings.default_pet | default: 'dog' }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="litpet-container litpet-health-hero__inner">
+
+    {%- if show_back -%}
+      <a href="{{ back_url }}" class="litpet-health-hero__back">← Back to shop</a>
+    {%- endif -%}
+
+    <div class="litpet-health-hero__head">
+      <span class="litpet-health-hero__icon" aria-hidden="true">
+        {% render 'icon', icon: icon, size: 28 %}
+      </span>
+      <h1 class="litpet-h1 litpet-health-hero__title">
+        {{ collection.title }} for <span data-litpet-pet-label-plural>dogs</span>
+      </h1>
+      <p class="litpet-h3 litpet-muted litpet-health-hero__sub"
+         data-litpet-pet-sub
+         data-dog="{{ sub_dog | escape }}"
+         data-cat="{{ sub_cat | escape }}">{{ sub_dog }}</p>
+    </div>
+
+    <div class="litpet-health-hero__pet-toggle">
+      <button type="button" class="litpet-pet-toggle__btn is-active" data-litpet-health-pet="dog" aria-pressed="true">
+        {% render 'icon', icon: 'paw', size: 14 %} For Dogs
+      </button>
+      <button type="button" class="litpet-pet-toggle__btn" data-litpet-health-pet="cat" aria-pressed="false">
+        {% render 'icon', icon: 'paw', size: 14 %} For Cats
+      </button>
+    </div>
+
+    <div class="litpet-health-hero__desc"
+         data-litpet-pet-desc
+         data-dog="{{ desc_dog | escape }}"
+         data-cat="{{ desc_cat | escape }}">{{ desc_dog }}</div>
+
+    <div class="litpet-health-hero__ctas">
+      <a href="#products" class="litpet-btn litpet-btn-primary litpet-btn-pill">Shop Products</a>
+      <a href="{{ dmi_href }}" class="litpet-btn litpet-btn-outline litpet-btn-pill" data-litpet-show-when-pet="dog">
+        Take the DMI Assessment
+      </a>
+    </div>
+
+    {%- if signs_dog_csv != blank or signs_cat_csv != blank -%}
+      <div class="litpet-health-hero__signs">
+        <h2 class="litpet-h3">Signs to Watch For in <span data-litpet-pet-label-plural>dogs</span></h2>
+        <ul class="litpet-health-hero__signs-list"
+            data-litpet-pet-signs
+            data-dog="{{ signs_dog_csv | escape }}"
+            data-cat="{{ signs_cat_csv | escape }}">
+          {%- assign signs_arr = signs_dog_csv | split: '|' -%}
+          {%- for sign in signs_arr -%}
+            {%- assign trimmed = sign | strip -%}
+            {%- if trimmed != blank -%}
+              <li class="litpet-health-hero__sign">
+                <span class="litpet-health-hero__sign-icon" aria-hidden="true">{% render 'icon', icon: 'check', size: 14 %}</span>
+                <span>{{ trimmed }}</span>
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-health-hero {
+  background-image: linear-gradient(to bottom, hsl(var(--primary) / 0.05), hsl(var(--background)));
+  padding-block: var(--space-10);
+}
+@media (min-width: 640px) { .litpet-health-hero { padding-block: var(--space-16); } }
+.litpet-health-hero__inner { max-width: 56rem; margin-inline: auto; }
+.litpet-health-hero__back { font-size: var(--fs-small); color: hsl(var(--muted-foreground)); display: inline-block; margin-bottom: var(--space-4); }
+.litpet-health-hero__back:hover { color: hsl(var(--foreground)); }
+.litpet-health-hero__head { text-align: center; }
+.litpet-health-hero__icon {
+  width: 56px; height: 56px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-pill);
+  border: 2px solid hsl(var(--border));
+  color: hsl(var(--primary));
+  margin-bottom: var(--space-3);
+}
+.litpet-health-hero__title { margin: 0; }
+.litpet-health-hero__sub { font-weight: var(--fw-regular); margin-top: var(--space-2); }
+
+.litpet-health-hero__pet-toggle {
+  display: inline-flex;
+  margin: var(--space-6) auto var(--space-6);
+  background-color: hsl(var(--card));
+  border-radius: var(--radius-pill);
+  padding: 4px; gap: 4px;
+  width: max-content;
+  align-self: center;
+}
+.litpet-health-hero__inner { display: flex; flex-direction: column; align-items: center; }
+.litpet-health-hero__desc { max-width: 640px; line-height: var(--lh-loose); color: hsl(var(--foreground) / 0.85); text-align: center; }
+.litpet-health-hero__ctas { display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap; margin-top: var(--space-6); }
+.litpet-health-hero__signs {
+  margin-top: var(--space-10);
+  width: 100%;
+  background-color: hsl(var(--card));
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+}
+.litpet-health-hero__signs h2 { text-align: center; margin: 0 0 var(--space-4); }
+.litpet-health-hero__signs-list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+@media (min-width: 640px) { .litpet-health-hero__signs-list { grid-template-columns: 1fr 1fr; } }
+.litpet-health-hero__sign {
+  display: flex; align-items: flex-start; gap: var(--space-2);
+  padding: var(--space-3);
+  background-color: hsl(var(--background));
+  border-radius: var(--radius-md);
+  font-size: var(--fs-small);
+}
+.litpet-health-hero__sign-icon { color: hsl(var(--primary)); flex-shrink: 0; margin-top: 2px; }
+
+[data-litpet-health-hero][data-pet="cat"] [data-litpet-show-when-pet="dog"] { display: none; }
+
+/* Pet-toggle active state — mirrors collection-grid styling */
+.litpet-health-hero .litpet-pet-toggle__btn.is-active {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Health-need hero",
+  "tag": "section",
+  "class": "section-health-need-hero",
+  "settings": [
+    { "type": "checkbox", "id": "show_back_link", "label": "Show back link", "default": true },
+    { "type": "url",      "id": "back_url",       "label": "Back link URL (default: /collections/all)" },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "default": "paw",
+      "options": [
+        { "value": "paw",   "label": "Paw" },
+        { "value": "check", "label": "Check" },
+        { "value": "star",  "label": "Star" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "default_pet",
+      "label": "Default pet",
+      "default": "dog",
+      "options": [
+        { "value": "dog", "label": "Dog" },
+        { "value": "cat", "label": "Cat" }
+      ]
+    },
+
+    { "type": "header", "content": "Subtitles (single line)" },
+    { "type": "text", "id": "subtitle_dog", "label": "Subtitle (Dog)" },
+    { "type": "text", "id": "subtitle_cat", "label": "Subtitle (Cat)" },
+
+    { "type": "header", "content": "Descriptions" },
+    { "type": "textarea", "id": "description_dog", "label": "Description (Dog)" },
+    { "type": "textarea", "id": "description_cat", "label": "Description (Cat)" },
+
+    { "type": "header", "content": "Signs to watch for (pipe-separated)" },
+    { "type": "textarea", "id": "signs_dog", "label": "Signs (Dog) — separator: |" },
+    { "type": "textarea", "id": "signs_cat", "label": "Signs (Cat) — separator: |" },
+
+    { "type": "header", "content": "DMI CTA (Dog only)" },
+    { "type": "url", "id": "dmi_cta_href", "label": "DMI CTA URL" }
+  ],
+  "enabled_on": { "templates": ["collection"] }
+}
+{% endschema %}

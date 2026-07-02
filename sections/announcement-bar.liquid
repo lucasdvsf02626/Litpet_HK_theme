@@ -1,0 +1,130 @@
+{%- liquid
+  assign bg     = section.settings.bg_color    | default: settings.announcement_bg    | default: '#D7D2CB'
+  assign fg     = section.settings.text_color  | default: settings.announcement_color | default: '#623B2A'
+  assign text   = section.settings.text        | default: settings.announcement_text
+  assign url    = section.settings.link
+  assign ticker = section.settings.ticker
+  if settings.announcement_enabled == false
+    assign text = ''
+  endif
+-%}
+
+{%- if section.settings.show_section and text != blank -%}
+<aside
+  class="litpet-announcement"
+  role="region"
+  aria-label="Site announcement"
+  style="background-color: {{ bg }}; color: {{ fg }};"
+  data-litpet-announcement
+  {{ section.shopify_attributes }}
+>
+  {%- if ticker -%}
+    <div class="litpet-marquee" aria-hidden="false">
+      <div class="litpet-marquee__track animate-ticker pause-on-hover">
+        {%- for i in (1..2) -%}
+          <span class="litpet-announcement__segment">
+            {%- if url != blank -%}
+              <a href="{{ url }}" style="color: inherit;">{{ text }}</a>
+            {%- else -%}
+              {{ text }}
+            {%- endif -%}
+          </span>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- else -%}
+    <div class="litpet-container">
+      {%- if url != blank -%}
+        <a href="{{ url }}" style="color: inherit;">{{ text }}</a>
+      {%- else -%}
+        {{ text }}
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  {%- if section.settings.dismissible -%}
+    <button
+      type="button"
+      class="litpet-announcement__close"
+      aria-label="Dismiss announcement"
+      data-litpet-announcement-close
+    >
+      {% render 'icon', icon: 'close', size: 16 %}
+    </button>
+  {%- endif -%}
+</aside>
+{%- endif -%}
+
+{%- stylesheet -%}
+.litpet-announcement__segment {
+  padding-inline: 1.5rem;
+  white-space: nowrap;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.04em;
+}
+.litpet-announcement .litpet-marquee__track {
+  padding-block: var(--space-2);
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "tag": "section",
+  "class": "section-announcement-bar",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Message",
+      "default": "FREE SHIPPING ON UK ORDERS £40+  ·  LOVED BY 10,000+ UK PETS — JOIN THE PACK",
+      "info": "Leave blank to fall back to the global setting under Theme settings → Announcement bar."
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Optional link"
+    },
+    {
+      "type": "checkbox",
+      "id": "ticker",
+      "label": "Animate as scrolling ticker",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "dismissible",
+      "label": "Show close (X) button",
+      "default": false,
+      "info": "When closed, the bar stays hidden for the current browser session."
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background colour"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text colour"
+    },
+    { "type": "header", "content": "Section" },
+    {
+      "type": "checkbox",
+      "id": "show_section",
+      "label": "Show section",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement bar"
+    }
+  ]
+}
+{% endschema %}

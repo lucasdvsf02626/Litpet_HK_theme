@@ -1,0 +1,390 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "LitPet",
+    "theme_version": "1.0.0",
+    "theme_author": "LitPet",
+    "theme_documentation_url": "https://litpet.co.uk",
+    "theme_support_url": "https://litpet.co.uk/contact"
+  },
+
+  {
+    "name": "Brand colours",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Primary palette",
+        "info": "These tokens mirror src/index.css of the React source. Defaults are the canonical LitPet brand colours."
+      },
+      {
+        "type": "color",
+        "id": "color_primary",
+        "label": "Primary (warm brown)",
+        "default": "#A47449",
+        "info": "Used for primary CTAs and the brand link colour."
+      },
+      {
+        "type": "color",
+        "id": "color_secondary",
+        "label": "Secondary (soft yellow)",
+        "default": "#F3EAA1"
+      },
+      {
+        "type": "color",
+        "id": "color_accent",
+        "label": "Accent (saturated yellow)",
+        "default": "#FDDA25",
+        "info": "Highlights, cart badges, hover states."
+      },
+      {
+        "type": "color",
+        "id": "color_warm_gray",
+        "label": "Warm gray (section bg)",
+        "default": "#D7D2CB"
+      },
+      {
+        "type": "color",
+        "id": "color_dark_brown",
+        "label": "Dark brown (text on light)",
+        "default": "#623B2A"
+      },
+      {
+        "type": "header",
+        "content": "Supporting palette"
+      },
+      {
+        "type": "color",
+        "id": "color_blue",
+        "label": "Blue (rare accent)",
+        "default": "#005EB8"
+      },
+      {
+        "type": "color",
+        "id": "color_light_blue",
+        "label": "Light blue (supporting)",
+        "default": "#9BCBEB"
+      },
+      {
+        "type": "color",
+        "id": "color_background",
+        "label": "Page background (warm gray)",
+        "default": "#E8E2DC"
+      },
+      {
+        "type": "color",
+        "id": "color_card",
+        "label": "Card surface",
+        "default": "#F2EBE3"
+      }
+    ]
+  },
+
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Fonts",
+        "info": "Display + body share an Avant Garde stack matching the live site (system fallback to Century Gothic). The accent serif (Source Han Serif) is loaded automatically from Google Fonts."
+      },
+      {
+        "type": "font_picker",
+        "id": "type_display_font",
+        "label": "Display font (headings)",
+        "default": "assistant_n7",
+        "info": "Used for headings + buttons. Avant Garde Gothic isn't on the Shopify font list — pick a near-equivalent here as the cloud fallback, but the live CSS will still prefer the system Avant Garde stack."
+      },
+      {
+        "type": "font_picker",
+        "id": "type_body_font",
+        "label": "Body font",
+        "default": "assistant_n4"
+      }
+    ]
+  },
+
+  {
+    "name": "Logo & favicon",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "brand_logo",
+        "label": "Brand logo (dark)"
+      },
+      {
+        "type": "image_picker",
+        "id": "brand_logo_white",
+        "label": "Brand logo (white-on-dark variant)"
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon",
+        "info": "32×32 PNG recommended."
+      },
+      {
+        "type": "text",
+        "id": "brand_name",
+        "label": "Brand wordmark text",
+        "default": "LitPet",
+        "info": "Shown if no logo image is set."
+      },
+      {
+        "type": "text",
+        "id": "brand_tagline",
+        "label": "Brand tagline (footer)",
+        "default": "Where nature & science work together to help your pet live their healthiest, happiest life."
+      }
+    ]
+  },
+
+  {
+    "name": "Announcement bar",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "announcement_enabled",
+        "label": "Show announcement bar",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "announcement_text",
+        "label": "Announcement message",
+        "default": "FREE SHIPPING ON UK ORDERS £40+  ·  LOVED BY 10,000+ UK PETS — JOIN THE PACK"
+      },
+      {
+        "type": "url",
+        "id": "announcement_link",
+        "label": "Announcement link (optional)"
+      },
+      {
+        "type": "color",
+        "id": "announcement_bg",
+        "label": "Background colour",
+        "default": "#D7D2CB"
+      },
+      {
+        "type": "color",
+        "id": "announcement_color",
+        "label": "Text colour",
+        "default": "#623B2A"
+      },
+      {
+        "type": "checkbox",
+        "id": "announcement_ticker",
+        "label": "Animate as scrolling ticker",
+        "default": true
+      }
+    ]
+  },
+
+  {
+    "name": "Header",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "header_sticky",
+        "label": "Sticky header on scroll",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "show_cart_count",
+        "label": "Show item count badge on cart icon",
+        "default": true
+      },
+      {
+        "type": "link_list",
+        "id": "main_menu",
+        "label": "Main menu",
+        "default": "main-menu"
+      },
+      {
+        "type": "link_list",
+        "id": "health_needs_dogs_menu",
+        "label": "Pet Health Needs — Dogs column"
+      },
+      {
+        "type": "link_list",
+        "id": "health_needs_cats_menu",
+        "label": "Pet Health Needs — Cats column"
+      }
+    ]
+  },
+
+  {
+    "name": "Footer",
+    "settings": [
+      {
+        "type": "link_list",
+        "id": "footer_menu_shop",
+        "label": "Footer — Shop column"
+      },
+      {
+        "type": "link_list",
+        "id": "footer_menu_about",
+        "label": "Footer — About column"
+      },
+      {
+        "type": "link_list",
+        "id": "footer_menu_support",
+        "label": "Footer — Support column"
+      },
+      {
+        "type": "link_list",
+        "id": "footer_menu_legal",
+        "label": "Footer — Legal column"
+      },
+      {
+        "type": "text",
+        "id": "footer_company_name",
+        "label": "Registered company name",
+        "default": "UK LitPet Biotech Co. Ltd"
+      },
+      {
+        "type": "text",
+        "id": "footer_copyright",
+        "label": "Copyright line",
+        "default": "© 2026 LitPet — All rights reserved",
+        "info": "Use {year} to auto-insert the current year."
+      },
+      {
+        "type": "image_picker",
+        "id": "footer_pif_badge",
+        "label": "PIF Member 2026 badge image"
+      }
+    ]
+  },
+
+  {
+    "name": "Social",
+    "settings": [
+      {
+        "type": "text",
+        "id": "social_instagram",
+        "label": "Instagram URL",
+        "default": "https://www.instagram.com/litpet_uk/"
+      },
+      {
+        "type": "text",
+        "id": "social_tiktok",
+        "label": "TikTok URL",
+        "default": "https://www.tiktok.com/@litpet.uk"
+      },
+      {
+        "type": "text",
+        "id": "social_linkedin",
+        "label": "LinkedIn URL",
+        "default": "https://www.linkedin.com/company/uk-litpet-biotech-co-ltd/"
+      },
+      {
+        "type": "text",
+        "id": "social_facebook",
+        "label": "Facebook URL"
+      },
+      {
+        "type": "text",
+        "id": "social_youtube",
+        "label": "YouTube URL"
+      },
+      {
+        "type": "text",
+        "id": "trustpilot_url",
+        "label": "Trustpilot reviews URL",
+        "default": "https://www.trustpilot.com/review/litpet.co"
+      }
+    ]
+  },
+
+  {
+    "name": "Contact",
+    "settings": [
+      {
+        "type": "text",
+        "id": "contact_email",
+        "label": "Customer service email",
+        "default": "hello@litpet.co.uk"
+      },
+      {
+        "type": "text",
+        "id": "contact_marketing_email",
+        "label": "Marketing email",
+        "default": "marketing@litpet.org"
+      },
+      {
+        "type": "text",
+        "id": "contact_phone",
+        "label": "Customer service phone",
+        "default": "+44 07723 252060"
+      },
+      {
+        "type": "text",
+        "id": "contact_address",
+        "label": "Business address",
+        "default": "50 Broadway, 7/F, London, England, United Kingdom"
+      },
+      {
+        "type": "text",
+        "id": "contact_hours",
+        "label": "Customer service hours",
+        "default": "Monday — Friday  9am — 5pm GMT"
+      }
+    ]
+  },
+
+  {
+    "name": "Commerce",
+    "settings": [
+      {
+        "type": "number",
+        "id": "free_shipping_threshold_gbp",
+        "label": "Free UK shipping threshold (GBP)",
+        "default": 40,
+        "info": "Used in announcement copy and shipping incentive cards."
+      },
+      {
+        "type": "text",
+        "id": "dmi_tool_url",
+        "label": "Doggy DMI external tool URL",
+        "default": "https://pawrx.supplementfactoryuk.com/"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_subscribe_save",
+        "label": "Show Subscribe & Save sections",
+        "default": false,
+        "info": "The React source has these built but commented out — enable when subscriptions launch."
+      },
+      {
+        "type": "number",
+        "id": "subscribe_save_percent",
+        "label": "Subscribe & Save discount (%)",
+        "default": 15
+      }
+    ]
+  },
+
+  {
+    "name": "SEO & sharing",
+    "settings": [
+      {
+        "type": "text",
+        "id": "seo_default_title",
+        "label": "Default page title",
+        "default": "LitPet | Natural Pet Supplements"
+      },
+      {
+        "type": "textarea",
+        "id": "seo_default_description",
+        "label": "Default meta description",
+        "default": "Natural wellness support for cats and dogs, from calming blends to heart, immune, weight and coat support. Shop LitPet online."
+      },
+      {
+        "type": "image_picker",
+        "id": "seo_og_image",
+        "label": "Default Open Graph image"
+      }
+    ]
+  }
+]

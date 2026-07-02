@@ -1,0 +1,199 @@
+{%- liquid
+  assign product = product
+  assign ingredients = product.metafields.litpet.ingredients.value
+  assign heading = section.settings.heading
+  assign sub = section.settings.sub
+-%}
+
+{%- if ingredients.size > 0 -%}
+<section class="litpet-section section-warm litpet-pdp-spotlight" {{ section.shopify_attributes }}>
+  <div class="litpet-container">
+    <h2 class="litpet-h2 litpet-center">{{ heading }}</h2>
+    {%- if sub != blank -%}
+      <p class="litpet-small litpet-muted litpet-center litpet-pdp-spotlight__sub">{{ sub }}</p>
+    {%- endif -%}
+
+    <div class="litpet-pdp-spotlight__grid">
+      {%- for ingredient in ingredients -%}
+        {%- liquid
+          assign bg_image = ingredient.background_image
+          assign bg_url = ''
+          if bg_image != blank
+            assign bg_url = bg_image | image_url: width: 800
+          endif
+        -%}
+        <article class="litpet-pdp-spotlight__card"
+                 data-litpet-ingredient-name="{{ ingredient.name | escape }}"
+                 {% if bg_url != blank %}style="background-image: url('{{ bg_url }}'); background-size: cover; background-position: center;"{% endif %}>
+          <h3 class="litpet-pdp-spotlight__name">{{ ingredient.name }}</h3>
+          {%- if ingredient.desc != blank -%}
+            <p class="litpet-pdp-spotlight__desc">{{ ingredient.desc }}</p>
+          {%- endif -%}
+
+          <dl class="litpet-pdp-spotlight__stats">
+            {%- if ingredient.source != blank -%}
+              <div class="litpet-pdp-spotlight__row">
+                <dt>Source</dt><dd>{{ ingredient.source }}</dd>
+              </div>
+            {%- endif -%}
+            {%- if ingredient.origin != blank -%}
+              <div class="litpet-pdp-spotlight__row">
+                <dt>Origin</dt><dd>{{ ingredient.origin }}</dd>
+              </div>
+            {%- endif -%}
+            {%- if ingredient.nutrients != blank -%}
+              <div class="litpet-pdp-spotlight__row">
+                <dt>Nutrients</dt><dd>{{ ingredient.nutrients }}</dd>
+              </div>
+            {%- endif -%}
+            {%- if ingredient.study_url != blank or ingredient.study_label != blank or ingredient.study_summary != blank -%}
+              <div class="litpet-pdp-spotlight__row litpet-pdp-spotlight__row--study">
+                <dt>Study</dt>
+                <dd>
+                  {%- if ingredient.study_url != blank -%}
+                    <a href="{{ ingredient.study_url }}" target="_blank" rel="noopener noreferrer" class="litpet-pdp-spotlight__study-link">
+                      {{ ingredient.study_label | default: 'Read study' }} {% render 'icon', icon: 'arrow-right', size: 12 %}
+                    </a>
+                    {%- if ingredient.study_summary != blank -%}
+                      <p class="litpet-pdp-spotlight__study-summary">{{ ingredient.study_summary }}</p>
+                    {%- endif -%}
+                  {%- else -%}
+                    {{ ingredient.study_summary | default: ingredient.study_label }}
+                  {%- endif -%}
+                </dd>
+              </div>
+            {%- endif -%}
+          </dl>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var sec = document.currentScript.previousElementSibling;
+  var cards = (sec && sec.querySelectorAll) ? sec.querySelectorAll('.litpet-pdp-spotlight__card') : [];
+  if (!cards.length) cards = document.querySelectorAll('.litpet-pdp-spotlight__card');
+  if (!cards.length) return;
+
+  var assetUrl = '{{ 'ingredients.json' | asset_url }}';
+  var imgBase  = '{{ 'base.css' | asset_url | split: 'base.css' | first }}';
+  function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+
+  fetch(assetUrl, { credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (!Array.isArray(data)) return;
+      var exact = {}, loose = {};
+      data.forEach(function (it) {
+        if (it && it.name && it.image) {
+          exact[it.name] = it.image;
+          var k = norm(it.name);
+          if (!(k in loose)) loose[k] = it.image;
+        }
+      });
+      [].forEach.call(cards, function (card) {
+        var bi = card.style.backgroundImage;
+        if (bi && bi !== 'none') return; /* keep metaobject image if present */
+        var nameEl = card.querySelector('.litpet-pdp-spotlight__name');
+        var nm = (card.getAttribute('data-litpet-ingredient-name') || (nameEl ? nameEl.textContent : '')).trim();
+        var img = exact[nm] || loose[norm(nm)];
+        if (img) card.style.backgroundImage = "url('" + imgBase + img + "')";
+      });
+    })
+    .catch(function () {});
+})();
+</script>
+{%- endif -%}
+
+{%- stylesheet -%}
+.litpet-pdp-spotlight__sub {
+  margin: var(--space-2) auto var(--space-8);
+  max-width: 500px;
+}
+.litpet-pdp-spotlight__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  max-width: 56rem;
+  margin-inline: auto;
+}
+@media (min-width: 640px) {
+  .litpet-pdp-spotlight__grid { grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+}
+.litpet-pdp-spotlight__card {
+  position: relative;
+  /* Warm cream base + botanical background image (set via inline style from the
+     metaobject, or via JS from ingredients.json), softened by a 30% cream wash —
+     matches the /pages/ingredients cards. */
+  background-color: hsl(var(--card));
+  background-size: cover;
+  background-position: center;
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  isolation: isolate;
+  overflow: hidden;
+}
+.litpet-pdp-spotlight__card::after {
+  content: '';
+  position: absolute; inset: 0;
+  background-color: hsl(var(--card) / 0.30);
+  z-index: -1;
+}
+@media (min-width: 640px) { .litpet-pdp-spotlight__card { padding: var(--space-6); } }
+.litpet-pdp-spotlight__name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: var(--fw-semibold);
+  margin: 0 0 var(--space-2);
+}
+@media (min-width: 640px) { .litpet-pdp-spotlight__name { font-size: 20px; } }
+.litpet-pdp-spotlight__desc {
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+  line-height: var(--lh-loose);
+  margin: 0 0 var(--space-4);
+}
+@media (min-width: 640px) { .litpet-pdp-spotlight__desc { font-size: 14px; } }
+.litpet-pdp-spotlight__stats { margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 11px; }
+@media (min-width: 640px) { .litpet-pdp-spotlight__stats { font-size: 12px; } }
+.litpet-pdp-spotlight__row {
+  display: flex; justify-content: space-between; gap: var(--space-4);
+  padding-bottom: 6px;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.litpet-pdp-spotlight__row dt { color: hsl(var(--muted-foreground)); margin: 0; }
+.litpet-pdp-spotlight__row dd { margin: 0; font-weight: var(--fw-medium); text-align: right; }
+.litpet-pdp-spotlight__row--study { flex-direction: column; gap: 4px; border-bottom: 0; padding-top: 4px; }
+.litpet-pdp-spotlight__row--study dd { text-align: left; }
+.litpet-pdp-spotlight__study-link {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: hsl(var(--primary));
+  font-weight: var(--fw-medium);
+}
+.litpet-pdp-spotlight__study-link:hover { text-decoration: underline; }
+.litpet-pdp-spotlight__study-summary {
+  font-size: 11px;
+  color: hsl(var(--muted-foreground));
+  line-height: var(--lh-snug);
+  margin: var(--space-1) 0 0;
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Ingredient spotlight",
+  "tag": "section",
+  "class": "section-product-ingredient-spotlight",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Active Ingredients That Work" },
+    { "type": "textarea", "id": "sub", "label": "Sub-heading", "default": "Formulated with evidence-based, natural ingredients" },
+    {
+      "type": "paragraph",
+      "content": "Each product's ingredients come from product.metafields.litpet.ingredients (list of litpet_ingredient metaobjects). Section hides when empty."
+    }
+  ],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

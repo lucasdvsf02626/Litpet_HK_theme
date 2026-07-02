@@ -1,0 +1,124 @@
+{%- liquid
+  assign blog = blog
+  assign show_featured = section.settings.show_featured
+  assign featured = blog.articles.first
+-%}
+
+<section class="litpet-section litpet-blog" {{ section.shopify_attributes }}>
+  <div class="litpet-container">
+
+    {%- comment -%} Featured article {%- endcomment -%}
+    {%- if show_featured and featured != blank -%}
+      <a href="{{ featured.url }}" class="litpet-blog__featured" data-reveal>
+        <div class="litpet-blog__featured-media">
+          {%- if featured.image != blank -%}
+            {{ featured.image | image_url: width: 1200 | image_tag: loading: 'lazy', width: 600, height: 400, alt: featured.title, class: 'litpet-blog__featured-img' }}
+          {%- else -%}
+            <span class="litpet-blog__placeholder" aria-hidden="true"></span>
+          {%- endif -%}
+        </div>
+        <div class="litpet-blog__featured-text">
+          <p class="litpet-eyebrow">Featured{% if featured.tags.size > 0 %} · {{ featured.tags.first }}{% endif %}</p>
+          <h2 class="litpet-h2">{{ featured.title }}</h2>
+          {%- if featured.excerpt != blank -%}
+            <p class="litpet-muted">{{ featured.excerpt | strip_html | truncatewords: 32 }}</p>
+          {%- endif -%}
+          <span class="litpet-blog__read">Read article →</span>
+        </div>
+      </a>
+    {%- endif -%}
+
+    {%- comment -%} Category filter {%- endcomment -%}
+    {%- if blog.all_tags.size > 0 -%}
+      <div class="litpet-blog__filter scrollbar-hide">
+        <a href="{{ blog.url }}" class="litpet-blog__chip{% unless current_tags %} is-active{% endunless %}">All</a>
+        {%- for tag in blog.all_tags -%}
+          <a href="{{ blog.url }}/tagged/{{ tag | handleize }}" class="litpet-blog__chip{% if current_tags contains tag %} is-active{% endif %}">{{ tag }}</a>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Article grid {%- endcomment -%}
+    {%- assign article_list = blog.articles -%}
+    {%- if article_list.size > 0 -%}
+      <div class="litpet-blog__grid">
+        {%- for article in article_list -%}
+          {%- if show_featured and forloop.first and current_tags == blank -%}{%- continue -%}{%- endif -%}
+          <a href="{{ article.url }}" class="litpet-blog__card" data-reveal>
+            <div class="litpet-blog__card-media">
+              {%- if article.image != blank -%}
+                {{ article.image | image_url: width: 700 | image_tag: loading: 'lazy', width: 350, height: 233, alt: article.title, class: 'litpet-blog__card-img' }}
+              {%- else -%}
+                <span class="litpet-blog__placeholder" aria-hidden="true"></span>
+              {%- endif -%}
+            </div>
+            <div class="litpet-blog__card-body">
+              {%- if article.tags.size > 0 -%}<p class="litpet-eyebrow">{{ article.tags.first }}</p>{%- endif -%}
+              <h3 class="litpet-blog__card-title">{{ article.title }}</h3>
+              {%- if article.excerpt != blank -%}
+                <p class="litpet-blog__card-excerpt">{{ article.excerpt | strip_html | truncatewords: 20 }}</p>
+              {%- endif -%}
+              <p class="litpet-blog__card-meta">{{ article.published_at | date: '%d/%m/%Y' }}</p>
+            </div>
+          </a>
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <p class="litpet-center litpet-muted">No articles in this category yet.</p>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-blog__featured {
+  display: grid; grid-template-columns: 1fr; gap: var(--space-6);
+  background-color: hsl(var(--card));
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  margin-bottom: var(--space-10);
+}
+@media (min-width: 768px) { .litpet-blog__featured { grid-template-columns: 1.1fr 1fr; align-items: center; } }
+.litpet-blog__featured-media,
+.litpet-blog__card-media { background-color: hsl(var(--card)); overflow: hidden; }
+.litpet-blog__featured-img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.litpet-blog__featured-text { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); }
+@media (min-width: 768px) { .litpet-blog__featured-text { padding: var(--space-8); } }
+.litpet-blog__read { color: hsl(var(--primary)); font-weight: var(--fw-semibold); margin-top: var(--space-2); }
+.litpet-blog__placeholder { display: block; width: 100%; aspect-ratio: 3 / 2; background-color: hsl(var(--border)); }
+
+.litpet-blog__filter { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: var(--space-3); margin-bottom: var(--space-6); border-bottom: 1px solid hsl(var(--border)); }
+.litpet-blog__chip {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border));
+  white-space: nowrap;
+}
+.litpet-blog__chip.is-active { background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--primary)); }
+
+.litpet-blog__grid { display: grid; grid-template-columns: 1fr; gap: var(--space-6); }
+@media (min-width: 640px) { .litpet-blog__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .litpet-blog__grid { grid-template-columns: repeat(3, 1fr); } }
+.litpet-blog__card { display: flex; flex-direction: column; background-color: var(--color-white); border: 1px solid hsl(var(--border)); border-radius: var(--radius-lg); overflow: hidden; transition: box-shadow var(--duration-base) var(--ease); }
+.litpet-blog__card:hover { box-shadow: var(--shadow-md); }
+.litpet-blog__card-img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.litpet-blog__card-body { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); flex: 1; }
+.litpet-blog__card-title { font-family: var(--font-display); font-size: 17px; font-weight: var(--fw-semibold); margin: 0; }
+.litpet-blog__card-excerpt { font-size: var(--fs-small); color: hsl(var(--muted-foreground)); line-height: var(--lh-snug); margin: 0; flex: 1; }
+.litpet-blog__card-meta { font-size: 12px; color: hsl(var(--muted-foreground)); margin: var(--space-2) 0 0; }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Blog grid",
+  "tag": "section",
+  "class": "section-blog-grid",
+  "settings": [
+    { "type": "checkbox", "id": "show_featured", "label": "Show featured article (first post)", "default": true }
+  ],
+  "enabled_on": { "templates": ["blog"] }
+}
+{% endschema %}

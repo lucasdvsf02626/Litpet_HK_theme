@@ -1,0 +1,60 @@
+{%- liquid
+  assign heading = section.settings.heading
+  assign limit = section.settings.limit | default: 4
+  assign current_product = product
+-%}
+
+<section class="litpet-section litpet-pdp-recommendations" {{ section.shopify_attributes }}>
+  <div class="litpet-container">
+    <div class="litpet-pdp-recommendations__head litpet-center" data-reveal>
+      {%- if heading != blank -%}<h2 class="litpet-h2">{{ heading }}</h2>{%- endif -%}
+    </div>
+
+    <div
+      class="litpet-pdp-recommendations__shell"
+      data-litpet-product-recommendations
+      data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ current_product.id }}&limit={{ limit }}"
+    >
+      {%- if recommendations.performed and recommendations.products_count > 0 -%}
+        <div class="litpet-pdp-recommendations__grid">
+          {%- for prod in recommendations.products -%}
+            {%- if prod.handle == 'shine-coat-meaty-mix-paste-for-cats-dogs' or prod.handle == 'flexiguard-mix-paste-for-cats-dogs' -%}{%- continue -%}{%- endif -%}
+            {% render 'product-card', product: prod %}
+          {%- endfor -%}
+        </div>
+      {%- elsif recommendations.performed == false -%}
+        {%- comment -%} Placeholder while recommendations load via JS fetch {%- endcomment -%}
+        <div class="litpet-pdp-recommendations__loading" aria-hidden="true"></div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-pdp-recommendations__head { margin-bottom: var(--space-8); }
+.litpet-pdp-recommendations__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+@media (min-width: 640px) { .litpet-pdp-recommendations__grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) { .litpet-pdp-recommendations__grid { grid-template-columns: repeat(4, 1fr); gap: var(--space-6); } }
+.litpet-pdp-recommendations__loading {
+  min-height: 320px;
+  background-color: hsl(var(--card));
+  border-radius: var(--radius-lg);
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Product recommendations",
+  "tag": "section",
+  "class": "section-product-recommendations",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "You may also like" },
+    { "type": "range", "id": "limit", "label": "Maximum recommendations", "min": 2, "max": 10, "step": 1, "default": 4 }
+  ],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

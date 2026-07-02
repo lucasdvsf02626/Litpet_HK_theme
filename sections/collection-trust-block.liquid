@@ -1,0 +1,87 @@
+{%- liquid
+  assign heading = section.settings.heading
+-%}
+
+<section class="litpet-section section-cream litpet-collection-trust" data-reveal {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-center litpet-collection-trust__inner">
+    {%- if heading != blank -%}
+      <h2 class="litpet-h2">{{ heading }}</h2>
+    {%- endif -%}
+
+    <ul class="litpet-collection-trust__grid">
+      {%- for block in section.blocks -%}
+        <li {{ block.shopify_attributes }}>
+          <span class="litpet-collection-trust__icon" aria-hidden="true">
+            {% render 'icon', icon: block.settings.icon, size: 22 %}
+          </span>
+          <h3 class="litpet-collection-trust__title">{{ block.settings.title }}</h3>
+          {%- if block.settings.body != blank -%}
+            <p class="litpet-collection-trust__body">{{ block.settings.body }}</p>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-collection-trust__inner { max-width: 56rem; margin-inline: auto; }
+.litpet-collection-trust__grid {
+  list-style: none; margin: var(--space-8) 0 0; padding: 0;
+  display: grid; grid-template-columns: 1fr; gap: var(--space-6);
+}
+@media (min-width: 640px) { .litpet-collection-trust__grid { grid-template-columns: repeat(3, 1fr); } }
+.litpet-collection-trust__grid li { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
+.litpet-collection-trust__icon {
+  width: 48px; height: 48px;
+  border-radius: var(--radius-pill);
+  background-color: hsl(var(--warm-gray-bg));
+  display: inline-flex; align-items: center; justify-content: center;
+  color: hsl(var(--primary));
+}
+.litpet-collection-trust__title { font-family: var(--font-display); font-size: 17px; font-weight: var(--fw-semibold); margin: 0; }
+.litpet-collection-trust__body { font-size: 13px; color: hsl(var(--muted-foreground)); line-height: var(--lh-loose); margin: 0; max-width: 22rem; }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Collection trust block",
+  "tag": "section",
+  "class": "section-collection-trust",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Why Choose LitPet?" }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Trust tile",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "check",
+          "options": [
+            { "value": "check", "label": "Check" },
+            { "value": "star",  "label": "Star" },
+            { "value": "paw",   "label": "Paw" }
+          ]
+        },
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "textarea", "id": "body", "label": "Body" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection trust block",
+      "blocks": [
+        { "type": "tile", "settings": { "icon": "check", "title": "Vet-Formulated",     "body": "Developed with veterinary professionals using trusted, evidence-based ingredients." } },
+        { "type": "tile", "settings": { "icon": "star",  "title": "Natural Ingredients","body": "No fillers, no nasties — just potent botanicals and bioactives." } },
+        { "type": "tile", "settings": { "icon": "paw",   "title": "Fast Delivery",      "body": "Free UK shipping on orders over £30. Delivered in 2–3 working days." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

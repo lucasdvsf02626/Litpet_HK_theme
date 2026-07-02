@@ -1,0 +1,39 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "eyebrow": "We'd love to hear from you",
+        "heading": "Contact Us",
+        "subheading": "<p>Whether you have a question about a formula, a subscription, or your pet's health — our UK-based, vet-led team is here to help.</p>",
+        "bg_style": "warm-gray",
+        "align": "center"
+      }
+    },
+    "contact": {
+      "type": "contact-form",
+      "settings": {
+        "heading": "",
+        "intro": "",
+        "email_sub": "For orders, subscriptions and general questions.",
+        "response_time": "Within 1 working day",
+        "location": "United Kingdom",
+        "location_sub": "Formulated and shipped from the UK.",
+        "form_heading": "Send us a message",
+        "submit_label": "Send message",
+        "success_message": "Message sent — we'll be in touch within 1 working day.",
+        "bg_style": "white"
+      }
+    }
+  },
+  "order": ["hero", "contact"]
+}

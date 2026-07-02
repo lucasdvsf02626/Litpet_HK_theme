@@ -1,0 +1,76 @@
+{%- liquid
+  assign url        = section.settings.trustpilot_url | default: settings.trustpilot_url
+  assign pre_label  = section.settings.pre_label
+  assign post_label = section.settings.post_label
+-%}
+
+{%- if url != blank -%}
+<section class="litpet-section section-trustpilot" data-reveal {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-trustpilot__inner">
+    <a
+      class="litpet-trustpilot__pill"
+      href="{{ url }}"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="{{ pre_label }} Trustpilot"
+    >
+      <span>{{ pre_label }}</span>
+      <span class="litpet-trustpilot__star" aria-hidden="true">
+        {% render 'icon', icon: 'star', size: 20 %}
+      </span>
+      <span class="litpet-trustpilot__label">{{ post_label }}</span>
+    </a>
+  </div>
+</section>
+{%- endif -%}
+
+{%- stylesheet -%}
+.section-trustpilot { padding-block: var(--space-10); }
+.litpet-trustpilot__inner { display: flex; justify-content: center; }
+.litpet-trustpilot__pill {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  border: 1px solid hsl(var(--border));
+  background-color: hsl(var(--card));
+  box-shadow: var(--shadow-sm);
+  color: hsl(var(--foreground));
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  text-decoration: none;
+  transition: transform var(--duration-base) var(--ease), box-shadow var(--duration-base) var(--ease);
+}
+.litpet-trustpilot__pill:hover { transform: scale(1.02); box-shadow: var(--shadow-md); }
+.litpet-trustpilot__star { color: hsl(var(--primary)); display: inline-flex; }
+.litpet-trustpilot__label { font-weight: var(--fw-semibold); letter-spacing: -0.01em; }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Trustpilot badge",
+  "tag": "section",
+  "class": "section-trustpilot-badge",
+  "settings": [
+    {
+      "type": "url",
+      "id": "trustpilot_url",
+      "label": "Trustpilot URL"
+    },
+    {
+      "type": "text",
+      "id": "pre_label",
+      "label": "Pre-star label",
+      "default": "Review us on"
+    },
+    {
+      "type": "text",
+      "id": "post_label",
+      "label": "Post-star label",
+      "default": "Trustpilot"
+    }
+  ],
+  "presets": [
+    { "name": "Trustpilot badge" }
+  ]
+}
+{% endschema %}

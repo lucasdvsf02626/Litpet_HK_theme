@@ -1,0 +1,87 @@
+{%- comment -%}
+  Reusable product card snippet — used by featured-products, collection grids,
+  product recommendations.
+  Params:
+    product       (required) — Shopify product object
+    show_atc      (optional, default true) — show Add to Cart button
+    show_desc     (optional, default false) — show short description
+{%- endcomment -%}
+
+{%- liquid
+  assign show_atc = show_atc | default: true
+  if show_atc == 'false'
+    assign show_atc = false
+  endif
+  assign show_desc = show_desc | default: false
+  if show_desc == 'true'
+    assign show_desc = true
+  endif
+
+  assign first_variant = product.selected_or_first_available_variant
+  assign card_image = product.featured_image
+  comment
+    Powders are dog-only; pastes (Meaty Mix) are for cats + dogs. Every powder has
+    "powder" in its handle and no paste does, so default the eyebrow accordingly.
+    A litpet.subtitle metafield still overrides this per product.
+  endcomment
+  assign default_subtitle = 'For Cats + Dogs'
+  if product.handle contains 'powder'
+    assign default_subtitle = 'For Dogs'
+  endif
+  assign subtitle = product.metafields.litpet.subtitle | default: default_subtitle
+  assign card_desc = product.metafields.litpet.card_description | default: product.description | strip_html | truncatewords: 18
+-%}
+
+<article class="litpet-product-card" data-product-handle="{{ product.handle }}">
+  <a href="{{ product.url }}" class="litpet-product-card__image-wrap" aria-label="{{ product.title }}">
+    {%- if card_image != blank -%}
+      {{ card_image | image_url: width: 600 | image_tag:
+        loading: 'lazy',
+        width: 600, height: 600,
+        alt: product.title,
+        class: 'litpet-product-card__img' }}
+    {%- else -%}
+      <span class="litpet-product-card__placeholder" aria-hidden="true"></span>
+    {%- endif -%}
+
+    {%- if product.metafields.litpet.best_seller -%}
+      <span class="litpet-product-card__badge">Best Seller</span>
+    {%- endif -%}
+  </a>
+
+  <div class="litpet-product-card__body">
+    {%- if subtitle != blank -%}
+      <p class="litpet-eyebrow litpet-product-card__subtitle">{{ subtitle }}</p>
+    {%- endif -%}
+
+    <a href="{{ product.url }}" class="litpet-product-card__title">{{ product.title }}</a>
+
+    {%- if show_desc and card_desc != blank -%}
+      <p class="litpet-product-card__desc">{{ card_desc }}</p>
+    {%- endif -%}
+
+    <div class="litpet-product-card__price">
+      {%- if product.compare_at_price > product.price -%}
+        <span class="litpet-product-card__price-was"><s>{{ product.compare_at_price | money }}</s></span>
+        <span class="litpet-product-card__price-now">{% if product.price_varies %}From {% endif %}{{ product.price | money }}</span>
+      {%- else -%}
+        {% if product.price_varies %}From {% endif %}{{ product.price | money }}
+      {%- endif -%}
+    </div>
+
+    {%- if show_atc -%}
+      {%- if first_variant.available -%}
+        <form action="{{ routes.cart_add_url }}" method="post" novalidate class="litpet-product-card__form">
+          <input type="hidden" name="id" value="{{ first_variant.id }}">
+          <button type="submit" class="litpet-btn litpet-btn-primary litpet-btn-pill litpet-btn-block litpet-product-card__cta">
+            Add to Cart
+          </button>
+        </form>
+      {%- else -%}
+        <button type="button" class="litpet-btn litpet-btn-outline litpet-btn-pill litpet-btn-block litpet-product-card__cta" disabled>
+          Sold out
+        </button>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</article>

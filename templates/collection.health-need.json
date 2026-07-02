@@ -1,0 +1,54 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "health-need-hero": {
+      "type": "health-need-hero",
+      "settings": {
+        "show_back_link": true,
+        "icon": "paw",
+        "default_pet": "dog",
+        "subtitle_dog":    "Supporting your dog's active, comfortable life",
+        "subtitle_cat":    "Helping your cat stay agile and comfortable",
+        "description_dog": "Joint stiffness and reduced mobility are common in dogs, especially as they age or in larger breeds. Targeted nutritional support can help maintain healthy cartilage, reduce discomfort, and keep your dog moving freely.",
+        "description_cat": "Cats are masters at hiding pain — but reduced jumping, stiffness after rest or hesitation on stairs are early signs that the joints need support, especially as they enter their senior years.",
+        "signs_dog":       "Difficulty getting up or lying down|Reluctance to jump or climb stairs|Stiffness after rest or exercise|Limping or favouring one leg|Reduced activity or playfulness",
+        "signs_cat":       "Hesitates to jump up or down from furniture|Stiffness or slow movement after resting|Less grooming, especially of the back and tail|Avoids stairs or higher perches|Sleeps more and plays less than usual"
+      }
+    },
+
+    "collection-grid": {
+      "type": "collection-grid",
+      "settings": {
+        "products_per_page": 24,
+        "show_count":        false,
+        "show_sort":         false,
+        "show_pet_toggle":   false
+      }
+    },
+
+    "collection-trust-block": {
+      "type": "collection-trust-block",
+      "blocks": {
+        "t1": { "type": "tile", "settings": { "icon": "check", "title": "Vet-Formulated",      "body": "Formulated to support your pet's wellbeing with veterinary-grade ingredients." } },
+        "t2": { "type": "tile", "settings": { "icon": "star",  "title": "Natural Ingredients", "body": "Evidence-based botanicals and nutrients — no fillers, no nasties." } },
+        "t3": { "type": "tile", "settings": { "icon": "paw",   "title": "Fast Delivery",       "body": "Free UK shipping on orders over £30. Delivered to your door in 2–3 days." } }
+      },
+      "block_order": ["t1", "t2", "t3"],
+      "settings": { "heading": "Why Choose LitPet?" }
+    },
+
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {}
+    }
+  },
+  "order": ["health-need-hero", "collection-grid", "collection-trust-block", "newsletter"]
+}

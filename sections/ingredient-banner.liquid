@@ -1,0 +1,187 @@
+{%- liquid
+  assign eyebrow        = section.settings.eyebrow
+  assign heading_p1     = section.settings.heading_part1
+  assign heading_italic = section.settings.heading_italic
+  assign body           = section.settings.body
+  assign cta_label      = section.settings.cta_label
+  assign cta_href       = section.settings.cta_href
+  assign alt            = section.settings.alt | default: 'LitPet ingredients banner'
+
+  assign desktop_url = ''
+  if section.settings.desktop_image != blank
+    assign desktop_url = section.settings.desktop_image | image_url: width: 1920
+  elsif section.settings.desktop_image_asset != blank
+    assign desktop_url = section.settings.desktop_image_asset | asset_url
+  endif
+
+  assign mobile_url = ''
+  if section.settings.mobile_image != blank
+    assign mobile_url = section.settings.mobile_image | image_url: width: 1080
+  elsif section.settings.mobile_image_asset != blank
+    assign mobile_url = section.settings.mobile_image_asset | asset_url
+  endif
+  if mobile_url == blank
+    assign mobile_url = desktop_url
+  endif
+-%}
+
+<section class="litpet-ingredient-banner" data-reveal {{ section.shopify_attributes }}>
+  {%- comment -%} Mobile (under 640px) — overlay sits over the image {%- endcomment -%}
+  <div class="litpet-ingredient-banner__mobile">
+    {%- if mobile_url != blank -%}
+      <img src="{{ mobile_url }}" loading="lazy" width="1080" height="1080" alt="{{ alt | escape }}" class="litpet-ingredient-banner__mobile-img">
+    {%- endif -%}
+    <div class="litpet-ingredient-banner__mobile-overlay">
+      <h2 class="litpet-h2">{{ heading_p1 }}<em>{{ heading_italic }}</em></h2>
+      {%- if body != blank -%}<p class="litpet-small litpet-muted">{{ body }}</p>{%- endif -%}
+      {%- if cta_label != blank and cta_href != blank -%}
+        <a href="{{ cta_href }}" class="litpet-btn litpet-btn-accent litpet-btn-pill">
+          {{ cta_label }} {% render 'icon', icon: 'arrow-right', size: 16 %}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- comment -%} Desktop (640+) — overlay sits in the left third {%- endcomment -%}
+  <div class="litpet-ingredient-banner__desktop">
+    {%- if desktop_url != blank -%}
+      <img src="{{ desktop_url }}" loading="lazy" width="1920" height="800" alt="{{ alt | escape }}" class="litpet-ingredient-banner__desktop-img">
+    {%- endif -%}
+    <div class="litpet-ingredient-banner__desktop-overlay">
+      <div class="litpet-container">
+        <div class="litpet-ingredient-banner__copy">
+          {%- if eyebrow != blank -%}
+            <p class="litpet-eyebrow litpet-ingredient-banner__eyebrow">{{ eyebrow }}</p>
+          {%- endif -%}
+          <h2 class="litpet-h1 litpet-ingredient-banner__heading">
+            {{ heading_p1 }}<em>{{ heading_italic }}</em>
+          </h2>
+          {%- if body != blank -%}
+            <p class="litpet-body litpet-muted">{{ body }}</p>
+          {%- endif -%}
+          {%- if cta_label != blank and cta_href != blank -%}
+            <a href="{{ cta_href }}" class="litpet-btn litpet-btn-accent litpet-btn-pill litpet-btn-lg">
+              {{ cta_label }} {% render 'icon', icon: 'arrow-right', size: 18 %}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-ingredient-banner { position: relative; overflow: hidden; background-color: hsl(var(--background)); }
+
+/* Mobile variant */
+.litpet-ingredient-banner__mobile { position: relative; }
+.litpet-ingredient-banner__mobile-img { width: 100%; height: auto; display: block; }
+.litpet-ingredient-banner__mobile-overlay {
+  position: absolute;
+  inset: 0;
+  padding: var(--space-6) var(--space-5);
+  display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-3);
+  background-image: linear-gradient(to top, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.28) 45%, rgba(0,0,0,0) 75%);
+  color: var(--color-white);
+}
+.litpet-ingredient-banner__mobile-overlay h2 { line-height: var(--lh-snug); color: var(--color-white); }
+.litpet-ingredient-banner__mobile-overlay p { color: rgba(255,255,255,0.88); }
+.litpet-ingredient-banner__mobile-overlay em { font-style: italic; }
+.litpet-ingredient-banner__mobile-overlay .litpet-btn { align-self: flex-start; }
+
+/* Desktop variant */
+.litpet-ingredient-banner__desktop { display: none; }
+@media (min-width: 640px) {
+  .litpet-ingredient-banner__mobile  { display: none; }
+  .litpet-ingredient-banner__desktop { display: block; position: relative; }
+  .litpet-ingredient-banner__desktop-img { width: 100%; height: auto; display: block; }
+  .litpet-ingredient-banner__desktop-overlay {
+    position: absolute; inset: 0;
+    display: flex; align-items: center;
+  }
+  .litpet-ingredient-banner__copy {
+    max-width: 28rem;
+    display: flex; flex-direction: column; gap: var(--space-5);
+  }
+  .litpet-ingredient-banner__heading em { font-style: italic; }
+  .litpet-ingredient-banner__eyebrow { color: hsl(var(--primary)); }
+}
+@media (min-width: 1024px) {
+  .litpet-ingredient-banner__copy { max-width: 36rem; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Ingredient banner",
+  "tag": "section",
+  "class": "section-ingredient-banner",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop image (≥640px)"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image (<640px)"
+    },
+    {
+      "type": "text",
+      "id": "desktop_image_asset",
+      "label": "OR desktop image — theme asset filename",
+      "info": "e.g. ingredients-hero-desktop.webp"
+    },
+    {
+      "type": "text",
+      "id": "mobile_image_asset",
+      "label": "OR mobile image — theme asset filename"
+    },
+    {
+      "type": "text",
+      "id": "alt",
+      "label": "Image alt text",
+      "default": "Botanical ingredients in petri dishes"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow (desktop only)",
+      "default": "Nothing to hide"
+    },
+    {
+      "type": "text",
+      "id": "heading_part1",
+      "label": "Heading (plain)",
+      "default": "When it comes to our ingredients — "
+    },
+    {
+      "type": "text",
+      "id": "heading_italic",
+      "label": "Heading (italic)",
+      "default": "we have nothing to hide."
+    },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "Body copy",
+      "default": "Every batch tested. Every herb hand-selected. Eastern botanicals + Western precision."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA label",
+      "default": "Our Ingredients"
+    },
+    {
+      "type": "url",
+      "id": "cta_href",
+      "label": "CTA link"
+    }
+  ],
+  "presets": [
+    { "name": "Ingredient banner" }
+  ]
+}
+{% endschema %}

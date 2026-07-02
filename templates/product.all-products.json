@@ -1,0 +1,343 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main-product": {
+      "type": "main-product",
+      "blocks": {
+        "benefit-1": {
+          "type": "hero_benefit",
+          "settings": {
+            "icon": "check",
+            "text": "Vet-formulated for daily wellness"
+          }
+        },
+        "benefit-2": {
+          "type": "hero_benefit",
+          "settings": {
+            "icon": "star",
+            "text": "Supports natural energy and vitality"
+          }
+        },
+        "benefit-3": {
+          "type": "hero_benefit",
+          "settings": {
+            "icon": "paw",
+            "text": "100% natural, premium ingredients"
+          }
+        },
+        "benefit-4": {
+          "type": "hero_benefit",
+          "settings": {
+            "icon": "check",
+            "text": "Gentle on digestion, easy to serve"
+          }
+        }
+      },
+      "block_order": [
+        "benefit-1",
+        "benefit-2",
+        "benefit-3",
+        "benefit-4"
+      ],
+      "settings": {
+        "eyebrow": "For Cats + Dogs",
+        "badge": "Best Seller",
+        "reviews_count_text": "168 Reviews",
+        "description_fallback": "<p>Daily wellness, made simple. A vet-formulated blend designed to support your pet's everyday health.</p><p>100% natural ingredients. Easy to serve. Loved by cats and dogs across the UK.</p>",
+        "purchase_label": "Purchase Options",
+        "show_feeding_link": true,
+        "feeding_link_label": "Feeding Guide →",
+        "quantity_label": "Quantity",
+        "buy_now_label": "Buy Now",
+        "add_to_cart_label": "Add to Cart",
+        "sold_out_label": "Sold Out"
+      }
+    },
+    "product-details": {
+      "type": "product-details",
+      "settings": {
+        "trust_pillars": "Science-Backed & Vet-Formulated||100% Natural, Premium Ingredients||Real Results, Trusted by Pet Owners||Ethical, Eco-Friendly, and UK-Made",
+        "tab_titles": "About This Product|Benefits|Ingredients|FAQ|Additional Information",
+        "disclaimer": "100% natural. No artificial flavours, fillers, or preservatives. UK-made. Veterinary formulated. Nutritionist recommended."
+      }
+    },
+    "trust-ticker": {
+      "type": "trust-ticker",
+      "blocks": {
+        "b1": {
+          "type": "badge",
+          "settings": {
+            "icon": "star",
+            "label": "Vet Created"
+          }
+        },
+        "b2": {
+          "type": "badge",
+          "settings": {
+            "icon": "check",
+            "label": "Sustainably Sourced"
+          }
+        },
+        "b3": {
+          "type": "badge",
+          "settings": {
+            "icon": "paw",
+            "label": "3rd Party Tested"
+          }
+        },
+        "b4": {
+          "type": "badge",
+          "settings": {
+            "icon": "paw",
+            "label": "UK Made"
+          }
+        },
+        "b5": {
+          "type": "badge",
+          "settings": {
+            "icon": "check",
+            "label": "Eco Packaging"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ],
+      "settings": {}
+    },
+    "product-testimonials": {
+      "type": "product-testimonials",
+      "settings": {
+        "heading": "What Pet Owners Say",
+        "default_testimonials": "Travel Anxiety Gone||We used to dread car journeys with our spaniel — she'd whine and shake the entire time. After two weeks on Pawsitive Powder, she's a completely different dog. She actually falls asleep in the car now!\nFirework Fears||Bonfire night used to be our worst nightmare. This year, with Pawsitive Powder, our rescue greyhound barely flinched. He stayed on his bed calmly while fireworks went off outside. Absolute lifesaver.\nSeparation Calm||Our cockapoo had terrible separation anxiety — barking, destroying furniture, the lot. Within three weeks of daily Pawsitive Powder, the neighbours said they couldn't even tell we'd left the house."
+      }
+    },
+    "product-feeding-guide": {
+      "type": "product-feeding-guide",
+      "settings": {
+        "heading": "Feeding Guide",
+        "default_type": "powder",
+        "powder_intro": "Direction for Use: One 1g Scoop per 5kg of body weight. Sprinkle onto main food. 200g tub — number of servings will vary depending on your dog's weight.",
+        "powder_header_weight": "Body Weight",
+        "powder_header_serving": "Daily Serving",
+        "powder_header_supply": "Approx. Supply (200g tub)",
+        "powder_rows": "5kg|1 scoop (1g)|200 days;10kg|2 scoops (2g)|100 days;15kg|3 scoops (3g)|66 days;20kg|4 scoops (4g)|50 days;25kg|5 scoops (5g)|40 days;30kg|6 scoops (6g)|33 days;35kg|7 scoops (7g)|28 days;40kg|8 scoops (8g)|25 days",
+        "meaty_intro": "Net weight: 150g (10 × 15g sachets). Squeeze a sachet of Meaty Mix paste directly onto your pet's food, or let them lick it off the spoon. Highly palatable — no mixing required. Or as advised by your veterinary surgeon.",
+        "meaty_header_weight": "Body Weight",
+        "meaty_header_serving": "Daily Serving",
+        "meaty_header_supply": "Approx. Supply (10 × 15g pack)",
+        "meaty_rows": "Up to 4kg|1 stick per day|10 days;Over 4kg|2 sticks per day|5 days"
+      }
+    },
+    "product-ingredient-spotlight": {
+      "type": "product-ingredient-spotlight",
+      "settings": {
+        "heading": "Active Ingredients That Work",
+        "sub": "Formulated with evidence-based, natural ingredients"
+      }
+    },
+    "product-brand-pillars": {
+      "type": "product-brand-pillars",
+      "blocks": {
+        "p1": {
+          "type": "pillar",
+          "settings": {
+            "icon": "star",
+            "title": "Money Back Guarantee",
+            "description": "See a difference in your pet or get your money back."
+          }
+        },
+        "p2": {
+          "type": "pillar",
+          "settings": {
+            "icon": "check",
+            "title": "Made in the UK",
+            "description": "Proudly created with the highest quality and standards."
+          }
+        },
+        "p3": {
+          "type": "pillar",
+          "settings": {
+            "icon": "paw",
+            "title": "Developed by Vets",
+            "description": "Developed and backed by Oxford and Cambridge research."
+          }
+        },
+        "p4": {
+          "type": "pillar",
+          "settings": {
+            "icon": "paw",
+            "title": "Pets Love It",
+            "description": "Easy to serve with a taste that easily mixes into their food."
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "settings": {
+        "heading_prefix": "Why Choose",
+        "heading_accent": "LitPet?"
+      }
+    },
+    "product-faq": {
+      "type": "product-faq",
+      "blocks": {
+        "f1": {
+          "type": "faq",
+          "settings": {
+            "question": "How quickly will I see results?",
+            "answer": "<p>Most pet owners notice improvements within 2 weeks of consistent daily use. For best results, continue daily use for at least 4–6 weeks.</p>"
+          }
+        },
+        "f2": {
+          "type": "faq",
+          "settings": {
+            "question": "Where are LitPet products made?",
+            "answer": "<p>All LitPet products are manufactured in GMP-certified facilities in the United Kingdom. Every batch undergoes independent third-party testing for purity, potency and consistency.</p>"
+          }
+        },
+        "f3": {
+          "type": "faq",
+          "settings": {
+            "question": "How are your ingredients sourced?",
+            "answer": "<p>We work with established, audited suppliers and prioritise clinically studied, traceable ingredients. We combine evidence-based botanicals from Traditional Chinese Medicine with modern bioactives — all 100% natural, with no fillers, artificial flavours or preservatives.</p>"
+          }
+        },
+        "f4": {
+          "type": "faq",
+          "settings": {
+            "question": "How do I use the feeding guide?",
+            "answer": "<p>Each product page has a feeding guide based on your pet's weight. Powders mix easily into wet or dry food; pastes can be given straight from the tube or stirred into a meal.</p>"
+          }
+        },
+        "f5": {
+          "type": "faq",
+          "settings": {
+            "question": "Are LitPet products safe to use long-term?",
+            "answer": "<p>Yes. Our formulas are designed for daily, long-term use to support everyday wellness. If your pet is on medication or has an existing condition, please consult your vet before starting any new supplement.</p>"
+          }
+        },
+        "f6": {
+          "type": "faq",
+          "settings": {
+            "question": "Can I give LitPet supplements with my vet's medication?",
+            "answer": "<p>We always recommend speaking with your vet before combining supplements with prescribed medication.</p>"
+          }
+        },
+        "f7": {
+          "type": "faq",
+          "settings": {
+            "question": "What is your shipping policy?",
+            "answer": "<p>Free UK shipping on orders over £30. Orders are dispatched within 1–2 working days and typically arrive in 2–3 working days via tracked delivery.</p>"
+          }
+        },
+        "f8": {
+          "type": "faq",
+          "settings": {
+            "question": "What is your returns and money-back guarantee?",
+            "answer": "<p>30-day satisfaction guarantee. If you're not happy with your purchase, contact our team for a refund or exchange.</p>"
+          }
+        },
+        "f9": {
+          "type": "faq",
+          "settings": {
+            "question": "Is your packaging recyclable?",
+            "answer": "<p>Yes. Our outer packaging is recyclable and we are continually working to reduce our environmental footprint.</p>"
+          }
+        },
+        "f10": {
+          "type": "faq",
+          "settings": {
+            "question": "Are the products suitable for cats and dogs?",
+            "answer": "<p>Most of our paste formats are formulated for both cats and dogs. Powders in our range are designed for dogs only. Always check the individual product page for guidance.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5",
+        "f6",
+        "f7",
+        "f8",
+        "f9",
+        "f10"
+      ],
+      "settings": {
+        "heading": "Frequently Asked Questions"
+      }
+    },
+    "product-reviews": {
+      "type": "product-reviews",
+      "disabled": true,
+      "settings": {
+        "write_review_url": "",
+        "disclaimer": "Reviews are collected from verified purchasers. Individual results may vary."
+      }
+    },
+    "product-recommendations": {
+      "type": "product-recommendations",
+      "settings": {
+        "heading": "You may also like",
+        "limit": 4
+      }
+    },
+    "1781519236ffd05612": {
+      "type": "apps",
+      "blocks": {
+        "instafeed_app_block_feeds_aCdUac": {
+          "type": "shopify://apps/instafeed/blocks/app-block-feeds/4169bff3-1d6b-44ad-9377-2ebc3d31f01c",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "instafeed_app_block_feeds_aCdUac"
+      ],
+      "settings": {}
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "heading_default": "Join the LitPet family.",
+        "body_default": "Subscribe for exclusive access to offers, health tips, and more.",
+        "placeholder": "Enter your email",
+        "btn_idle": "Subscribe",
+        "heading_success": "Join our community",
+        "body_success": "Get exclusive discounts, early access to new LitPet products, events and much more!",
+        "confirmation": "Thanks! You are now subscribed to our email newsletter!"
+      }
+    }
+  },
+  "order": [
+    "main-product",
+    "product-details",
+    "trust-ticker",
+    "product-testimonials",
+    "product-feeding-guide",
+    "product-ingredient-spotlight",
+    "product-brand-pillars",
+    "product-faq",
+    "product-reviews",
+    "product-recommendations",
+    "1781519236ffd05612",
+    "newsletter"
+  ]
+}

@@ -1,0 +1,75 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "health-need",
+      "blocks": {
+        "hero": {
+          "type": "hero",
+          "settings": {
+            "back_text": "Back to shop",
+            "back_url": "/collections/all",
+            "icon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3a7 7 0 0 0-7 7c0 2.7 1.5 5 3.7 6.2L7 21h10l-1.7-4.8A7 7 0 0 0 12 3z'/><path d='M9 10h6'/></svg>",
+            "title": "Weight & Wellness for cats",
+            "subtitle": "Maintaining a healthy weight and steady energy",
+            "body": "<p>Indoor cats can pile on weight quickly, and even a few extra grams can affect mobility, grooming and joint comfort.</p><p>Our wellness pastes help support a balanced metabolism and steady energy, so your cat stays in great shape — without restrictive diets or fuss.</p>",
+            "btn1_text": "Shop Products",
+            "btn1_url": "#products",
+            "btn2_text": "",
+            "btn2_url": ""
+          }
+        },
+        "signs": {
+          "type": "signs",
+          "settings": {
+            "heading": "Signs to Watch For in cats",
+            "items": "Visible weight gain or rounder belly\nLess active, sleeps more than usual\nStruggles to groom hard-to-reach areas\nHesitant to jump up or down\nBegs for food or eats very quickly"
+          }
+        },
+        "products": {
+          "type": "products",
+          "settings": {
+            "heading": "Recommended Products",
+            "subhead": "Vet-formulated supplements specifically chosen to support weight & wellness in cats.",
+            "product_1": "digest-well-meaty-mix-paste-for-cats-dogs",
+            "badge_1": "",
+            "blurb_1": "Soothing daily gut-health paste — a happy gut underpins healthy weight and steady energy.",
+            "product_2": "bone-boost-joints-care-meaty-mix",
+            "badge_2": "",
+            "blurb_2": "Joint comfort and mobility support — keeps less active pets moving, exercising and burning energy."
+          }
+        },
+        "why": {
+          "type": "why",
+          "settings": {
+            "heading": "Why Choose LitPet?",
+            "t1": "Vet-Formulated",
+            "d1": "Formulated to support your cat's wellbeing with veterinary-grade ingredients.",
+            "t2": "Natural Ingredients",
+            "d2": "Evidence-based botanicals and nutrients — no fillers, no nasties.",
+            "t3": "Fast Delivery",
+            "d3": "Free UK shipping on orders over £30. Delivered to your door in 2–3 days."
+          }
+        }
+      },
+      "block_order": [
+        "hero",
+        "signs",
+        "products",
+        "why"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

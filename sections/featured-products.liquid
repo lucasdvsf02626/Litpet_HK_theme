@@ -1,0 +1,193 @@
+{%- liquid
+  assign heading        = section.settings.heading
+  assign collection_obj = collections[section.settings.collection]
+  assign cta_label      = section.settings.cta_label
+  assign cta_href       = section.settings.cta_href | default: routes.all_products_collection_url
+  assign limit          = section.settings.product_limit | default: 8
+
+  assign products = collection_obj.products
+  if products.size == 0
+    assign products = collections['bestsellers'].products
+  endif
+  if products.size == 0
+    assign products = collections.all.products
+  endif
+
+  comment
+    The "Bestsellers" carousel is generic cross-sell. Show it on the homepage and the
+    All Products page, but hide it on specific collection pages (e.g. Pawsitive Calm,
+    Meaty Mix) so those pages show their own product range, not a generic carousel.
+  endcomment
+  assign hide_on_collection = false
+  if template.name == 'collection' and collection.handle != 'all'
+    assign hide_on_collection = true
+  endif
+
+  case section.settings.spacing
+    when 'tight'
+      assign spacing_class = 'litpet-section--tight'
+    when 'loose'
+      assign spacing_class = 'litpet-section--loose'
+    when 'none'
+      assign spacing_class = ''
+    else
+      assign spacing_class = 'litpet-section'
+  endcase
+-%}
+
+{%- if section.settings.show_section and hide_on_collection == false -%}
+
+<section class="litpet-featured-products{% if spacing_class != blank %} {{ spacing_class }}{% endif %}" data-reveal {{ section.shopify_attributes }}>
+  <div class="litpet-container">
+    <div class="litpet-featured-products__head">
+      {%- if heading != blank -%}<h2 class="litpet-h2">{{ heading }}</h2>{%- endif -%}
+    </div>
+
+    {%- if products.size == 0 -%}
+      <p class="litpet-muted litpet-center">{{ section.settings.empty_text | default: 'No bestsellers available right now' }}</p>
+    {%- else -%}
+      {%- if section.settings.show_scroll_hints -%}
+        <p class="litpet-small litpet-muted litpet-featured-products__hint litpet-featured-products__hint--mobile">{{ section.settings.scroll_hint_mobile }}</p>
+        <p class="litpet-small litpet-muted litpet-featured-products__hint litpet-featured-products__hint--desktop">{{ section.settings.scroll_hint_desktop }}</p>
+      {%- endif -%}
+
+      <div class="litpet-drag-scroller" data-litpet-drag-scroller>
+        <button type="button" class="litpet-drag-scroller__arrow litpet-drag-scroller__arrow--left" aria-label="Scroll left" data-litpet-scroll-prev>
+          {% render 'icon', icon: 'chevron-down', size: 22 %}
+        </button>
+
+        <div class="litpet-drag-scroller__track scrollbar-hide" data-litpet-drag-scroller-track>
+          {%- for product in products limit: limit -%}
+            {%- comment -%} Hide products in the React `hiddenProducts.ts` list {%- endcomment -%}
+            {%- if product.handle == 'shine-coat-meaty-mix-paste-for-cats-dogs' or product.handle == 'flexiguard-mix-paste-for-cats-dogs' -%}{%- continue -%}{%- endif -%}
+            <div class="litpet-drag-scroller__item">
+              {% render 'product-card', product: product %}
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <button type="button" class="litpet-drag-scroller__arrow litpet-drag-scroller__arrow--right" aria-label="Scroll right" data-litpet-scroll-next>
+          {% render 'icon', icon: 'chevron-down', size: 22 %}
+        </button>
+      </div>
+
+      {%- if cta_label != blank -%}
+        <div class="litpet-featured-products__cta-row">
+          <a href="{{ cta_href }}" class="litpet-btn litpet-btn-primary litpet-btn-pill litpet-btn-lg">
+            {{ cta_label }} {% render 'icon', icon: 'chevron-right', size: 18 %}
+          </a>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</section>
+{%- endif -%}
+
+{%- stylesheet -%}
+.litpet-featured-products__head { text-align: center; margin-bottom: var(--space-3); }
+.litpet-featured-products__hint { text-align: center; margin-bottom: var(--space-4); }
+.litpet-featured-products__hint--desktop { display: none; }
+.litpet-featured-products__cta-row { display: flex; justify-content: center; margin-top: var(--space-8); }
+@media (min-width: 640px) {
+  .litpet-featured-products__hint--mobile  { display: none; }
+  .litpet-featured-products__hint--desktop { display: block; }
+}
+
+.litpet-drag-scroller { position: relative; }
+.litpet-drag-scroller__track {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-block: var(--space-2);
+  scroll-padding-left: var(--space-4);
+  touch-action: pan-x pan-y;
+}
+.litpet-drag-scroller__track > * { scroll-snap-align: start; }
+.litpet-drag-scroller__item {
+  flex: 0 0 70%;
+  min-width: 0;
+}
+/* Equal-height cards (mobile): the track stretches items to the tallest, so let
+   the card fill its item. With the body's margin-top:auto CTA (base.css, ≤639px),
+   the Add to Cart buttons then line up across cards regardless of how many lines
+   the title wraps to. Desktop left untouched, matching base.css. */
+@media (max-width: 639px) {
+  .litpet-drag-scroller__item { display: flex; }
+  .litpet-drag-scroller__item > .litpet-product-card { flex: 1 1 auto; min-width: 0; }
+}
+.litpet-drag-scroller__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  z-index: 2;
+  width: 40px; height: 40px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-white);
+  border: 1px solid hsl(var(--border));
+  display: none;
+  align-items: center; justify-content: center;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  color: hsl(var(--foreground));
+}
+.litpet-drag-scroller__arrow--left  { left: -8px;  transform: translateY(-50%) rotate(90deg); }
+.litpet-drag-scroller__arrow--right { right: -8px; transform: translateY(-50%) rotate(-90deg); }
+.litpet-drag-scroller__arrow:hover { background-color: hsl(var(--accent)); }
+
+@media (min-width: 640px) {
+  .litpet-drag-scroller__item { flex: 0 0 calc(50% - 12px); }
+  .litpet-drag-scroller__track { gap: var(--space-4); }
+  .litpet-drag-scroller__arrow { display: inline-flex; }
+}
+@media (min-width: 1024px) {
+  .litpet-drag-scroller__item { flex: 0 0 calc(25% - 18px); }
+  .litpet-drag-scroller__track { gap: var(--space-6); }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Featured products",
+  "tag": "section",
+  "class": "section-featured-products",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Bestsellers" },
+    { "type": "collection", "id": "collection", "label": "Collection (default: bestsellers)" },
+    {
+      "type": "range",
+      "id": "product_limit",
+      "label": "Maximum products",
+      "min": 4,
+      "max": 16,
+      "step": 1,
+      "default": 8
+    },
+    { "type": "text", "id": "cta_label", "label": "CTA label", "default": "Shop all products" },
+    { "type": "url",  "id": "cta_href",  "label": "CTA link (defaults to /collections/all)" },
+    { "type": "header", "content": "Scroll hint" },
+    { "type": "checkbox", "id": "show_scroll_hints", "label": "Show scroll hint", "default": true },
+    { "type": "text", "id": "scroll_hint_mobile",  "label": "Scroll hint (mobile)",  "default": "Swipe to explore →" },
+    { "type": "text", "id": "scroll_hint_desktop", "label": "Scroll hint (desktop)", "default": "Drag or use arrows to explore →" },
+    { "type": "header", "content": "Empty state" },
+    { "type": "text", "id": "empty_text", "label": "Empty state text", "default": "No bestsellers available right now" },
+    { "type": "header", "content": "Section" },
+    { "type": "checkbox", "id": "show_section", "label": "Show section", "default": true },
+    {
+      "type": "select",
+      "id": "spacing",
+      "label": "Section spacing",
+      "default": "default",
+      "options": [
+        { "value": "default", "label": "Default" },
+        { "value": "tight",   "label": "Tight" },
+        { "value": "loose",   "label": "Loose" },
+        { "value": "none",    "label": "None" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Featured products" }
+  ]
+}
+{% endschema %}

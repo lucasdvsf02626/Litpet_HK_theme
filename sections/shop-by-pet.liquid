@@ -1,0 +1,170 @@
+{%- liquid
+  assign tiles = section.blocks
+-%}
+
+<section class="litpet-section--tight litpet-shop-by-pet" {{ section.shopify_attributes }}>
+  <div class="litpet-shop-by-pet__grid">
+    {%- for block in tiles -%}
+      {%- liquid
+        assign label = block.settings.label
+        assign href  = block.settings.href
+        assign alt   = block.settings.alt | default: label
+
+        assign desktop_url = ''
+        if block.settings.desktop_image != blank
+          assign desktop_url = block.settings.desktop_image | image_url: width: 1200
+        elsif block.settings.desktop_image_asset != blank
+          assign desktop_url = block.settings.desktop_image_asset | asset_url
+        endif
+
+        assign mobile_url = ''
+        if block.settings.mobile_image != blank
+          assign mobile_url = block.settings.mobile_image | image_url: width: 800
+        elsif block.settings.mobile_image_asset != blank
+          assign mobile_url = block.settings.mobile_image_asset | asset_url
+        endif
+        if mobile_url == blank
+          assign mobile_url = desktop_url
+        endif
+      -%}
+      <a class="litpet-shop-by-pet__tile" href="{{ href }}" {{ block.shopify_attributes }}>
+        {%- if mobile_url != blank -%}
+          <picture>
+            {%- if desktop_url != blank -%}
+              <source media="(min-width: 640px)" srcset="{{ desktop_url }}">
+            {%- endif -%}
+            <img
+              src="{{ mobile_url }}"
+              alt="{{ alt | escape }}"
+              loading="lazy"
+              width="800" height="800"
+              class="litpet-shop-by-pet__img"
+            >
+          </picture>
+        {%- endif -%}
+        <span class="litpet-shop-by-pet__label">{{ label }}</span>
+        <span class="litpet-shop-by-pet__tint" aria-hidden="true"></span>
+      </a>
+    {%- endfor -%}
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-shop-by-pet { padding-inline: var(--space-4); }
+/* Tighten the gap below the banners toward the Explore-by-Health section */
+.litpet-shop-by-pet.litpet-section--tight { padding-bottom: var(--space-3); }
+.litpet-shop-by-pet__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+  max-width: var(--content-max);
+  margin-inline: auto;
+}
+.litpet-shop-by-pet__tile {
+  position: relative;
+  display: block;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  min-height: 150px;
+  background-color: hsl(var(--card));
+}
+.litpet-shop-by-pet__img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  transition: transform 500ms var(--ease);
+}
+.litpet-shop-by-pet__tile:hover .litpet-shop-by-pet__img { transform: scale(1.03); }
+.litpet-shop-by-pet__tint {
+  position: absolute; inset: 0;
+  background-color: rgba(0, 0, 0, 0);
+  transition: background-color var(--duration-base) var(--ease);
+  pointer-events: none;
+}
+.litpet-shop-by-pet__tile:hover .litpet-shop-by-pet__tint { background-color: rgba(0, 0, 0, 0.10); }
+.litpet-shop-by-pet__label {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  color: var(--color-white);
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  padding-right: var(--space-3);
+}
+@media (min-width: 640px) {
+  .litpet-shop-by-pet { padding-inline: var(--space-8); }
+  .litpet-shop-by-pet__grid { gap: var(--space-5); }
+  .litpet-shop-by-pet__tile { aspect-ratio: 3 / 2; }
+  .litpet-shop-by-pet__label { top: var(--space-5); left: var(--space-6); font-size: 30px; }
+}
+@media (min-width: 1024px) {
+  .litpet-shop-by-pet__label { top: var(--space-6); left: var(--space-8); font-size: 36px; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Shop by pet",
+  "tag": "section",
+  "class": "section-shop-by-pet",
+  "max_blocks": 4,
+  "settings": [],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Tile label",
+          "default": "Shop Dog →"
+        },
+        {
+          "type": "url",
+          "id": "href",
+          "label": "Link"
+        },
+        {
+          "type": "image_picker",
+          "id": "desktop_image",
+          "label": "Desktop image"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile image"
+        },
+        {
+          "type": "text",
+          "id": "desktop_image_asset",
+          "label": "OR desktop image — theme asset filename",
+          "info": "e.g. shop-dog-desktop.webp"
+        },
+        {
+          "type": "text",
+          "id": "mobile_image_asset",
+          "label": "OR mobile image — theme asset filename"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Alt text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop by pet",
+      "blocks": [
+        { "type": "tile", "settings": { "label": "Shop Dog →", "alt": "Curious brown and white dog peeking over a ledge on a yellow background" } },
+        { "type": "tile", "settings": { "label": "Shop Cat →", "alt": "Ginger tabby cat sitting calmly on a yellow background" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

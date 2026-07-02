@@ -1,0 +1,44 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "eyebrow": "Our People",
+        "heading": "Meet the Full Team",
+        "subheading": "<p>Veterinarians, scientists, and Chief Tasting Officers — united by a single mission: to help your pet thrive through the harmony of Eastern wisdom and modern science.</p>",
+        "bg_style": "warm-gray",
+        "align": "center"
+      }
+    },
+    "advisors": {
+      "type": "content-cards",
+      "blocks": {
+        "a2": { "type": "card", "settings": { "title": "Dr. Duncan Houston", "subtitle": "Veterinary Product Advisor", "body": "University of Sydney graduate in Veterinary Science. Supports product development at LitPet while fostering for Cat Rescue 901 and Kitten Addiction, and contributing to wildlife protection through WIRES Inc." } },
+        "a3": { "type": "card", "settings": { "title": "Ling Peixue", "subtitle": "Academician & Professional Advisor", "body": "Member of the International Eurasian Academy of Sciences and known as the Father of Hyaluronic Acid in China. Guides our team in applying hyaluronic acid to high-quality functional nutrition." } }
+      },
+      "block_order": ["a2", "a3"],
+      "settings": { "eyebrow": "R&D", "heading": "Scientific Advisors", "card_style": "plain", "columns": "2", "bg_style": "warm-gray" }
+    },
+    "ctos": {
+      "type": "content-cards",
+      "blocks": {
+        "c1": { "type": "card", "settings": { "title": "MiMi", "body": "Found shivering in a midnight rainstorm with a broken leg, MiMi was rescued and given life-saving treatment. Now lively and energetic, she leads our palatability testing." } },
+        "c2": { "type": "card", "settings": { "title": "Mochi", "body": "Three years old and famously picky — his 'snack thief' habits set the bar high for our bio-wellness pouches." } },
+        "c3": { "type": "card", "settings": { "title": "Faye", "body": "Mochi's twin sister. Rescued from a vet clinic, known for her incredible jumping ability and sweet spirit." } },
+        "c4": { "type": "card", "settings": { "title": "Dou Dou", "body": "Six-year-old Poodle and the Founder's constant companion. Successfully recovered from joint surgery — a thriving example of our mobility mission." } }
+      },
+      "block_order": ["c1", "c2", "c3", "c4"],
+      "settings": { "eyebrow": "The Tasters", "heading": "Chief Tasting Officers", "body": "The most important quality-control team at LitPet.", "card_style": "plain", "columns": "4", "bg_style": "white" }
+    }
+  },
+  "order": ["hero", "advisors", "ctos"]
+}

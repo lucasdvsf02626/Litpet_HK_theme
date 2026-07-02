@@ -1,0 +1,37 @@
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "eyebrow": "Help & Answers",
+        "heading": "FAQs",
+        "subheading": "<p>Everything you need to know about LitPet — and if you can't find your answer, just get in touch.</p>",
+        "bg_style": "warm-gray",
+        "align": "center"
+      }
+    },
+    "faqs": {
+      "type": "content-accordion",
+      "blocks": {
+        "f1": { "type": "item", "settings": { "title": "Are all LitPet's ingredients natural?", "content": "<p>LitPet's 100% transparent in all our ingredients, with no hidden surprises. Each product details the full ingredients list. Whilst the main ingredients are Chinese herbs, you will find some isolated active compounds for enhanced effectiveness.</p>" } },
+        "f2": { "type": "item", "settings": { "title": "Can I give these supplements alongside my pet's medications?", "content": "<p>It's vital to always consult with your vet before changing your pet's routine. If your dog or cat has a health condition or is on medication, your vet will be able to advise on suitability.</p>" } },
+        "f3": { "type": "item", "settings": { "title": "How much should I feed my dog or cat?", "content": "<p>All of our supplements come with feeding guidelines according to your pet's current weight. You'll receive a small scoop and directions on how much to feed - a little goes a long way.</p>" } },
+        "f4": { "type": "item", "settings": { "title": "Are herbs safe for cats and dogs?", "content": "<p>You can rest assured that we've undertaken comprehensive research and consulted with veterinarians to ensure all the herbs we use are species appropriate and safe. If your pet has any ailments or medical conditions or is on medication, you should always consult with your vet for personalised advice. You can share our full ingredients list for each product with your vet to aid guidance.</p>" } },
+        "f5": { "type": "item", "settings": { "title": "How quickly will I see a difference?", "content": "<p>Each animal is individual but owners report seeing the difference gradually and consistently from the first week of usage as balance is adjusted. Herbal supplements are intended to aid long term wellness and vitality, they compliment good nutrition and lifestyle.</p>" } },
+        "f6": { "type": "item", "settings": { "title": "But what does it taste like?", "content": "<p>Don't worry! Our herbal remedies are palatable powdered supplements infused with tasty natural seasonings so your pet eats them happily. Simply sprinkle on your pet's normal food and let the herbs do their natural work.</p>" } }
+      },
+      "block_order": ["f1","f2","f3","f4","f5","f6"],
+      "settings": { "heading": "Frequently Asked Questions", "layout": "full", "bg_style": "warm-gray" }
+    },
+    "cta": {
+      "type": "cta-banner",
+      "settings": {
+        "heading": "Still have a question?",
+        "body": "Our UK-based, vet-led team is happy to help.",
+        "cta1_label": "Contact us",
+        "bg_style": "cream"
+      }
+    }
+  },
+  "order": ["hero", "faqs", "cta"]
+}

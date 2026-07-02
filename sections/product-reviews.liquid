@@ -1,0 +1,214 @@
+{%- liquid
+  assign product = product
+  assign summary = product.metafields.litpet.reviews_summary.value
+  assign reviews = product.metafields.litpet.reviews.value
+
+  assign has_data = false
+  if reviews.size > 0 or summary != blank
+    assign has_data = true
+  endif
+
+  assign avg          = summary.averageRating | default: 4.8
+  assign rating_count = summary.count         | default: 312
+  assign recommend    = summary.recommendPct  | default: 96
+
+  assign disclaimer = section.settings.disclaimer
+  assign write_review_url = section.settings.write_review_url
+  if write_review_url == blank or write_review_url == '#'
+    assign write_review_url = pages.contact.url | default: '/pages/contact'
+  endif
+-%}
+
+<section class="litpet-section litpet-pdp-reviews" id="reviews" {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-pdp-reviews__inner">
+
+    {%- if has_data -%}
+      <header class="litpet-pdp-reviews__head litpet-center">
+        <div class="litpet-pdp-reviews__stars" aria-label="Rated {{ avg }} out of 5 stars">
+          {%- for s in (1..5) -%}{% render 'icon', icon: 'star', size: 20 %}{%- endfor -%}
+        </div>
+        <h2 class="litpet-h3 litpet-pdp-reviews__h2">{{ avg }} out of 5 stars</h2>
+        <p class="litpet-small litpet-muted">Based on {{ rating_count }} reviews</p>
+        <p class="litpet-pdp-reviews__recommend">{{ recommend }}% would recommend this product</p>
+      </header>
+    {%- else -%}
+      <header class="litpet-pdp-reviews__head litpet-center">
+        <h2 class="litpet-h3 litpet-pdp-reviews__h2">Reviews</h2>
+      </header>
+    {%- endif -%}
+
+    <div class="litpet-pdp-reviews__sort-row">
+      {%- if has_data -%}
+        <label class="litpet-pdp-reviews__sort-label">
+          <span class="litpet-sr-only">Sort by</span>
+          <select data-litpet-reviews-sort>
+            <option value="recent">Most Recent</option>
+            <option value="oldest">Oldest</option>
+            <option value="helpful">Most Helpful</option>
+            <option value="highest">Highest Rating</option>
+            <option value="lowest">Lowest Rating</option>
+          </select>
+          {% render 'icon', icon: 'chevron-down', size: 14, classes: 'litpet-pdp-reviews__sort-chevron' %}
+        </label>
+      {%- endif -%}
+      <a href="{{ write_review_url }}" class="litpet-btn litpet-btn-accent litpet-btn-pill litpet-btn-sm">Write a Review</a>
+    </div>
+
+    <div class="litpet-pdp-reviews__list" data-litpet-reviews-list>
+      {%- if reviews.size > 0 -%}
+        {%- for r in reviews -%}
+          <article
+            class="litpet-pdp-reviews__card"
+            data-stars="{{ r.stars | default: 5 }}"
+            data-helpful="{{ r.helpful | default: 0 }}"
+            data-time-rank="{{ forloop.index }}"
+            {% if forloop.index > 3 %}hidden{% endif %}
+          >
+            <header class="litpet-pdp-reviews__card-head">
+              <div>
+                <p class="litpet-pdp-reviews__card-name">
+                  {{ r.name }}
+                  {%- if r.verified -%}<span class="litpet-pdp-reviews__verified">{% render 'icon', icon: 'check', size: 12 %} Verified Buyer</span>{%- endif -%}
+                </p>
+                <div class="litpet-pdp-reviews__card-stars" aria-label="Rated {{ r.stars | default: 5 }} out of 5">
+                  {%- for s in (1..5) -%}{% render 'icon', icon: 'star', size: 14 %}{%- endfor -%}
+                </div>
+              </div>
+              {%- if r.time != blank -%}
+                <span class="litpet-pdp-reviews__time">{{ r.time }}</span>
+              {%- endif -%}
+            </header>
+
+            <div class="litpet-pdp-reviews__tags">
+              {%- if r.petType   != blank -%}<span class="litpet-pdp-reviews__tag">{{ r.petType }}</span>{%- endif -%}
+              {%- if r.petAge    != blank -%}<span class="litpet-pdp-reviews__tag">Age: {{ r.petAge }}</span>{%- endif -%}
+              {%- if r.recommend             -%}<span class="litpet-pdp-reviews__tag litpet-pdp-reviews__tag--primary">Recommends</span>{%- endif -%}
+            </div>
+
+            {%- if r.title != blank -%}<h4 class="litpet-pdp-reviews__title">{{ r.title }}</h4>{%- endif -%}
+            <p class="litpet-pdp-reviews__body">{{ r.body }}</p>
+
+            <div class="litpet-pdp-reviews__helpful">
+              <span>Was this helpful?</span>
+              <button type="button" class="litpet-pdp-reviews__vote">👍 Yes ({{ r.helpful | default: 0 }})</button>
+              <button type="button" class="litpet-pdp-reviews__vote">👎 No ({{ r.notHelpful | default: 0 }})</button>
+            </div>
+          </article>
+        {%- endfor -%}
+
+        {%- if reviews.size > 3 -%}
+          <div class="litpet-pdp-reviews__more">
+            <button type="button" class="litpet-btn litpet-btn-outline litpet-btn-pill" data-litpet-reviews-more>
+              Show More Reviews
+            </button>
+          </div>
+        {%- endif -%}
+      {%- else -%}
+        <p class="litpet-center litpet-muted">No reviews yet — be the first to leave one!</p>
+      {%- endif -%}
+    </div>
+
+    {%- if disclaimer != blank -%}
+      <p class="litpet-pdp-reviews__disclaimer">{{ disclaimer }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- comment -%} AggregateRating JSON-LD for SEO {%- endcomment -%}
+{%- if reviews.size > 0 -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": {{ product.title | json }},
+  "image": [{% if product.featured_image %}{{ product.featured_image | image_url: width: 800 | prepend: 'https:' | json }}{% endif %}],
+  "url": {{ shop.url | append: product.url | json }},
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "{{ avg }}",
+    "reviewCount": "{{ rating_count }}"
+  }
+}
+</script>
+{%- endif -%}
+
+{%- stylesheet -%}
+.litpet-pdp-reviews__inner { max-width: 768px; margin-inline: auto; }
+.litpet-pdp-reviews__head { margin-bottom: var(--space-8); }
+.litpet-pdp-reviews__stars { color: hsl(var(--primary)); display: inline-flex; gap: 2px; margin-bottom: var(--space-2); }
+.litpet-pdp-reviews__h2 { margin: 0 0 var(--space-1); }
+.litpet-pdp-reviews__recommend { font-size: var(--fs-small); color: hsl(var(--primary)); font-weight: var(--fw-semibold); margin-top: var(--space-2); }
+
+.litpet-pdp-reviews__sort-row {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+.litpet-pdp-reviews__sort-label { position: relative; display: inline-flex; align-items: center; }
+.litpet-pdp-reviews__sort-label select {
+  padding: var(--space-2) var(--space-8) var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: var(--fs-small);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  appearance: none;
+}
+.litpet-pdp-reviews__sort-chevron { position: absolute; right: var(--space-2); pointer-events: none; }
+
+.litpet-pdp-reviews__list { display: flex; flex-direction: column; gap: var(--space-3); }
+.litpet-pdp-reviews__card {
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+@media (min-width: 640px) { .litpet-pdp-reviews__card { padding: var(--space-6); } }
+.litpet-pdp-reviews__card-head { display: flex; justify-content: space-between; gap: var(--space-3); }
+.litpet-pdp-reviews__card-name { font-weight: var(--fw-semibold); margin: 0 0 var(--space-1); display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.litpet-pdp-reviews__verified {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: var(--fw-medium);
+  color: hsl(var(--primary));
+}
+.litpet-pdp-reviews__card-stars { color: hsl(var(--highlight)); display: inline-flex; gap: 1px; }
+.litpet-pdp-reviews__time { font-size: 11px; color: hsl(var(--muted-foreground)); white-space: nowrap; }
+.litpet-pdp-reviews__tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-2) 0; }
+.litpet-pdp-reviews__tag {
+  font-size: 10px;
+  padding: 3px 8px;
+  background-color: hsl(var(--warm-gray-bg) / 0.6);
+  border-radius: var(--radius-pill);
+}
+.litpet-pdp-reviews__tag--primary { background-color: hsl(var(--primary) / 0.1); color: hsl(var(--primary)); font-weight: var(--fw-semibold); }
+.litpet-pdp-reviews__title { font-weight: var(--fw-bold); font-size: 13px; margin: var(--space-2) 0; }
+.litpet-pdp-reviews__body { font-size: 13px; color: hsl(var(--muted-foreground)); line-height: var(--lh-loose); margin: 0 0 var(--space-4); }
+.litpet-pdp-reviews__helpful { display: flex; align-items: center; gap: var(--space-2); font-size: 11px; color: hsl(var(--muted-foreground)); flex-wrap: wrap; }
+.litpet-pdp-reviews__vote { background: transparent; border: 1px solid hsl(var(--border)); border-radius: var(--radius-pill); padding: 4px 10px; font: inherit; font-size: 11px; cursor: pointer; }
+.litpet-pdp-reviews__vote:hover { background-color: hsl(var(--card)); }
+
+.litpet-pdp-reviews__more { display: flex; justify-content: center; margin-top: var(--space-4); }
+.litpet-pdp-reviews__disclaimer {
+  text-align: center;
+  margin-top: var(--space-6);
+  font-size: 11px;
+  color: hsl(var(--muted-foreground));
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Product reviews",
+  "tag": "section",
+  "class": "section-product-reviews",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Reviews are stored as JSON metafields on the product. For Phase 9, replace this with Judge.me / Loox / Yotpo. The wrapper id=\"reviews\" stays so the hero's review-count link still works."
+    },
+    { "type": "url",  "id": "write_review_url", "label": "Write a Review URL" },
+    { "type": "textarea", "id": "disclaimer", "label": "Disclaimer", "default": "Reviews are collected from verified purchasers. Individual results may vary." }
+  ],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

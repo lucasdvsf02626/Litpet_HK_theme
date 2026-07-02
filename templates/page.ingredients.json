@@ -1,0 +1,54 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "ingredient-banner",
+      "settings": {
+        "desktop_image_asset": "ingredients-hero-desktop.webp",
+        "mobile_image_asset": "ingredients-hero-mobile.webp",
+        "alt": "Botanical ingredients in petri dishes — reishi, ginseng, ginger, rosemary",
+        "eyebrow": "Nothing to hide",
+        "heading_part1": "Our Ingredients — ",
+        "heading_italic": "all 54 of them.",
+        "body": "Every botanical, vitamin and bioactive in the LitPet range — with its source, origin and the peer-reviewed study behind it.",
+        "cta_label": "",
+        "cta_href": ""
+      }
+    },
+    "grid": {
+      "type": "ingredients-grid",
+      "settings": {
+        "show_stats": true,
+        "stat_numbers": "54|7|100%|10k+",
+        "stat_labels": "Active ingredients|Health categories|Batch tested|Happy pets",
+        "search_placeholder": "Search ingredient, source or product…"
+      }
+    },
+    "cta": {
+      "type": "cta-banner",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Find the right formula for your dog.",
+        "body": "Take the 7-question Doggy DMI to match these ingredients to your dog's needs.",
+        "cta1_label": "Take the Doggy DMI",
+        "cta1_url": "/pages/doggy-dmi-tool",
+        "cta2_label": "All products",
+        "cta2_url": "/collections/all",
+        "bg_style": "cream"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "grid",
+    "cta"
+  ]
+}

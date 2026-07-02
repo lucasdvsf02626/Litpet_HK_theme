@@ -1,0 +1,43 @@
+{%- comment -%}
+  Renders a product card for the health-need page.
+
+  Usage:
+    {% render 'health-product-card', product: block.settings.product_1, badge: 'Best for Joints', blurb: 'Short description' %}
+
+  Parameters:
+    product (product) – A Shopify product object from a product picker setting
+    badge (string) – Optional badge text (e.g. "Best for Joints", "Best Seller")
+    blurb (string) – Optional short product description; falls back to product.description
+{%- endcomment -%}
+
+{%- if product != blank -%}
+  {%- assign p = product -%}
+  <div class="hn__card">
+    {%- if badge != blank -%}
+      <span class="hn__badge">{{ badge }}</span>
+    {%- endif -%}
+
+    <a href="{{ p.url }}">
+      {%- if p.featured_image -%}
+        <img class="hn__card-img"
+             src="{{ p.featured_image | image_url: width: 600 }}"
+             alt="{{ p.featured_image.alt | escape | default: p.title }}"
+             loading="lazy"
+             width="600"
+             height="600">
+      {%- endif -%}
+    </a>
+
+    <h3><a href="{{ p.url }}">{{ p.title }}</a></h3>
+    <p>{{ blurb | default: p.description | strip_html | truncatewords: 22 }}</p>
+
+    <div class="hn__price">{%- if p.price_varies -%}From {{ p.price_min | money }}{%- else -%}{{ p.price | money }}{%- endif -%}</div>
+
+    {%- form 'product', p, class: '' -%}
+      <input type="hidden" name="id" value="{{ p.selected_or_first_available_variant.id }}">
+      <button type="submit" class="hn__add" {% unless p.available %}disabled{% endunless %}>
+        {%- if p.available -%}Add to Cart{%- else -%}Sold out{%- endif -%}
+      </button>
+    {%- endform -%}
+  </div>
+{%- endif -%}

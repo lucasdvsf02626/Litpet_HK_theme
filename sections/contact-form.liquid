@@ -1,0 +1,152 @@
+{%- liquid
+  assign bg = section.settings.bg_style
+  assign email = section.settings.email | default: settings.contact_email
+  assign hours = section.settings.hours | default: settings.contact_hours
+  assign ig_url = settings.social_instagram
+-%}
+
+<section class="litpet-section section-{{ bg }} litpet-contact" data-reveal {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-contact__grid">
+
+    <div class="litpet-contact__info">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="litpet-h2">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.intro != blank -%}
+        <p class="litpet-muted">{{ section.settings.intro }}</p>
+      {%- endif -%}
+
+      <ul class="litpet-contact__list">
+        {%- if email != blank -%}
+          <li>
+            <span class="litpet-contact__icon" aria-hidden="true">{% render 'icon', icon: 'check', size: 18 %}</span>
+            <div>
+              <p class="litpet-contact__label">Email</p>
+              <a href="mailto:{{ email }}" class="litpet-contact__value">{{ email }}</a>
+              {%- if section.settings.email_sub != blank -%}<p class="litpet-contact__sub">{{ section.settings.email_sub }}</p>{%- endif -%}
+            </div>
+          </li>
+        {%- endif -%}
+        {%- if section.settings.response_time != blank -%}
+          <li>
+            <span class="litpet-contact__icon" aria-hidden="true">{% render 'icon', icon: 'check', size: 18 %}</span>
+            <div>
+              <p class="litpet-contact__label">Response time</p>
+              <p class="litpet-contact__value">{{ section.settings.response_time }}</p>
+              {%- if hours != blank -%}<p class="litpet-contact__sub">{{ hours }}</p>{%- endif -%}
+            </div>
+          </li>
+        {%- endif -%}
+        {%- if section.settings.location != blank -%}
+          <li>
+            <span class="litpet-contact__icon" aria-hidden="true">{% render 'icon', icon: 'paw', size: 18 %}</span>
+            <div>
+              <p class="litpet-contact__label">Where we're based</p>
+              <p class="litpet-contact__value">{{ section.settings.location }}</p>
+              {%- if section.settings.location_sub != blank -%}<p class="litpet-contact__sub">{{ section.settings.location_sub }}</p>{%- endif -%}
+            </div>
+          </li>
+        {%- endif -%}
+        {%- if ig_url != blank -%}
+          <li>
+            <span class="litpet-contact__icon" aria-hidden="true">{% render 'icon', icon: 'instagram', size: 18 %}</span>
+            <div>
+              <p class="litpet-contact__label">Social</p>
+              <a href="{{ ig_url }}" target="_blank" rel="noopener" class="litpet-contact__value">@litpet_uk</a>
+            </div>
+          </li>
+        {%- endif -%}
+      </ul>
+    </div>
+
+    <div class="litpet-contact__form-card">
+      <h3 class="litpet-h3">{{ section.settings.form_heading }}</h3>
+      {% form 'contact', class: 'litpet-contact__form' %}
+        {%- if form.posted_successfully? -%}
+          <p class="litpet-contact__success" role="status">{{ section.settings.success_message }}</p>
+        {%- else -%}
+          {%- if form.errors -%}
+            <p class="litpet-form-error" role="alert">{{ form.errors | default_errors }}</p>
+          {%- endif -%}
+          <div class="litpet-form-row">
+            <label class="litpet-label" for="ContactName">Your name</label>
+            <input type="text" id="ContactName" name="contact[name]" class="litpet-input" required>
+          </div>
+          <div class="litpet-form-row">
+            <label class="litpet-label" for="ContactEmail">Email</label>
+            <input type="email" id="ContactEmail" name="contact[email]" class="litpet-input" required>
+          </div>
+          <div class="litpet-form-row">
+            <label class="litpet-label" for="ContactSubject">Subject</label>
+            <input type="text" id="ContactSubject" name="contact[subject]" class="litpet-input">
+          </div>
+          <div class="litpet-form-row">
+            <label class="litpet-label" for="ContactBody">Message</label>
+            <textarea id="ContactBody" name="contact[body]" class="litpet-input litpet-textarea" required></textarea>
+          </div>
+          <button type="submit" class="litpet-btn litpet-btn-primary litpet-btn-pill litpet-btn-block">{{ section.settings.submit_label }}</button>
+        {%- endif -%}
+      {% endform %}
+    </div>
+
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-contact__grid {
+  display: grid; grid-template-columns: 1fr; gap: var(--space-8);
+  max-width: 64rem; margin-inline: auto;
+}
+@media (min-width: 1024px) { .litpet-contact__grid { grid-template-columns: 1fr 1.1fr; gap: var(--space-12); } }
+.litpet-contact__info .litpet-muted { margin-top: var(--space-3); line-height: var(--lh-loose); }
+.litpet-contact__list { list-style: none; margin: var(--space-6) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-5); }
+.litpet-contact__list li { display: flex; gap: var(--space-3); align-items: flex-start; }
+.litpet-contact__icon {
+  width: 40px; height: 40px; flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background-color: hsl(var(--warm-gray-bg));
+  color: hsl(var(--primary));
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.litpet-contact__label { font-size: var(--fs-eyebrow); text-transform: uppercase; letter-spacing: 0.08em; color: hsl(var(--muted-foreground)); margin: 0 0 2px; }
+.litpet-contact__value { font-weight: var(--fw-semibold); color: hsl(var(--foreground)); }
+.litpet-contact__sub { font-size: var(--fs-small); color: hsl(var(--muted-foreground)); margin: 2px 0 0; }
+.litpet-contact__form-card {
+  background-color: var(--color-white);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+}
+.litpet-contact__form { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-4); }
+.litpet-contact__success { color: hsl(var(--primary)); font-weight: var(--fw-semibold); }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Contact form",
+  "tag": "section",
+  "class": "section-contact-form",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Info heading" },
+    { "type": "textarea", "id": "intro", "label": "Info intro" },
+    { "type": "text", "id": "email", "label": "Email (defaults to theme setting)" },
+    { "type": "text", "id": "email_sub", "label": "Email sub-text", "default": "For orders, subscriptions and general questions." },
+    { "type": "text", "id": "response_time", "label": "Response time", "default": "Within 1 working day" },
+    { "type": "text", "id": "hours", "label": "Hours (defaults to theme setting)" },
+    { "type": "text", "id": "location", "label": "Location", "default": "United Kingdom" },
+    { "type": "text", "id": "location_sub", "label": "Location sub-text", "default": "Formulated and shipped from the UK." },
+    { "type": "text", "id": "form_heading", "label": "Form heading", "default": "Send us a message" },
+    { "type": "text", "id": "submit_label", "label": "Submit button label", "default": "Send message" },
+    { "type": "text", "id": "success_message", "label": "Success message", "default": "Message sent — we'll be in touch within 1 working day." },
+    {
+      "type": "select", "id": "bg_style", "label": "Background", "default": "white",
+      "options": [
+        { "value": "white",     "label": "White" },
+        { "value": "warm-gray", "label": "Warm gray" },
+        { "value": "cream",     "label": "Cream" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Contact form" } ]
+}
+{% endschema %}

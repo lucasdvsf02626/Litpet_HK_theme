@@ -1,0 +1,132 @@
+{%- liquid
+  assign terms = search.terms
+-%}
+
+<section class="litpet-section section-warm-gray litpet-search__hero" {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-search__hero-inner">
+    <p class="litpet-eyebrow">Search</p>
+    <h1 class="litpet-h1">{{ section.settings.heading }}</h1>
+    <form action="{{ routes.search_url }}" method="get" role="search" class="litpet-search__form">
+      <label class="litpet-sr-only" for="LitpetSearchInput">Search</label>
+      <input
+        type="search"
+        id="LitpetSearchInput"
+        name="q"
+        value="{{ terms | escape }}"
+        placeholder="{{ section.settings.placeholder }}"
+        class="litpet-search__input"
+        autocomplete="off"
+      >
+      <button type="submit" class="litpet-btn litpet-btn-primary litpet-btn-pill">Search</button>
+    </form>
+    {%- if search.performed -%}
+      <p class="litpet-small litpet-muted litpet-search__count">
+        {{ search.results_count }} result{% if search.results_count != 1 %}s{% endif %} for "{{ terms }}"
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+
+<section class="litpet-section litpet-search__results">
+  <div class="litpet-container litpet-search__results-inner">
+    {%- if search.performed -%}
+      {%- if search.results_count > 0 -%}
+        <div class="litpet-search__grid">
+          {%- for item in search.results -%}
+            {%- case item.object_type -%}
+              {%- when 'product' -%}
+                {%- unless item.handle == 'shine-coat-meaty-mix-paste-for-cats-dogs' or item.handle == 'flexiguard-mix-paste-for-cats-dogs' -%}
+                  {% render 'product-card', product: item, show_atc: 'false' %}
+                {%- endunless -%}
+              {%- when 'article' -%}
+                <a href="{{ item.url }}" class="litpet-search__card">
+                  {%- if item.image != blank -%}
+                    {{ item.image | image_url: width: 600 | image_tag: loading: 'lazy', width: 300, height: 200, alt: item.title, class: 'litpet-search__card-img' }}
+                  {%- endif -%}
+                  <div class="litpet-search__card-body">
+                    <p class="litpet-eyebrow">Article</p>
+                    <h3 class="litpet-search__card-title">{{ item.title }}</h3>
+                  </div>
+                </a>
+              {%- when 'page' -%}
+                <a href="{{ item.url }}" class="litpet-search__card litpet-search__card--page">
+                  <div class="litpet-search__card-body">
+                    <p class="litpet-eyebrow">Page</p>
+                    <h3 class="litpet-search__card-title">{{ item.title }}</h3>
+                  </div>
+                </a>
+            {%- endcase -%}
+          {%- endfor -%}
+        </div>
+      {%- else -%}
+        <p class="litpet-center litpet-muted">No results for "{{ terms }}". Try a different term.</p>
+      {%- endif -%}
+    {%- else -%}
+      <div class="litpet-search__empty litpet-center">
+        <p class="litpet-muted">{{ section.settings.empty_hint }}</p>
+        <div class="litpet-search__suggestions">
+          {%- assign chips = section.settings.suggestions | split: ',' -%}
+          {%- for chip in chips -%}
+            <a href="{{ routes.search_url }}?q={{ chip | strip | url_encode }}" class="litpet-search__chip">{{ chip | strip }}</a>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-search__hero-inner { max-width: 48rem; margin-inline: auto; text-align: center; }
+.litpet-search__form { display: flex; gap: var(--space-2); margin: var(--space-5) 0 var(--space-3); }
+.litpet-search__input {
+  flex: 1;
+  min-height: var(--touch-min);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-pill);
+  background-color: var(--color-white);
+  font: inherit;
+}
+.litpet-search__results-inner { max-width: 56rem; margin-inline: auto; }
+.litpet-search__grid {
+  display: grid; grid-template-columns: 1fr; gap: var(--space-4);
+}
+@media (min-width: 640px) { .litpet-search__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .litpet-search__grid { grid-template-columns: repeat(3, 1fr); } }
+.litpet-search__card {
+  display: flex; flex-direction: column;
+  background-color: var(--color-white);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.litpet-search__card--page { justify-content: center; min-height: 120px; }
+.litpet-search__card-img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.litpet-search__card-body { padding: var(--space-4); }
+.litpet-search__card-title { font-family: var(--font-display); font-size: 16px; font-weight: var(--fw-semibold); margin: var(--space-1) 0 0; }
+.litpet-search__empty { padding: var(--space-12) var(--space-4); }
+.litpet-search__suggestions { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; margin-top: var(--space-4); }
+.litpet-search__chip {
+  padding: 6px 14px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  color: hsl(var(--foreground));
+}
+.litpet-search__chip:hover { background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--primary)); }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Search results",
+  "tag": "section",
+  "class": "section-search-results",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Find what your pet needs." },
+    { "type": "text", "id": "placeholder", "label": "Search placeholder", "default": "Search products, ingredients, articles…" },
+    { "type": "text", "id": "empty_hint", "label": "Empty-state hint", "default": "Try searching for \"joints\", \"calming\", \"turmeric\" or \"DMI\"." },
+    { "type": "text", "id": "suggestions", "label": "Suggestion chips (comma-separated)", "default": "joints, calming, turmeric, skin, digestion" }
+  ],
+  "enabled_on": { "templates": ["search"] }
+}
+{% endschema %}

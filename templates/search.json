@@ -1,0 +1,23 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "results": {
+      "type": "search-results",
+      "settings": {
+        "heading": "Find what your pet needs.",
+        "placeholder": "Search products, ingredients, articles…",
+        "empty_hint": "Try searching for \"joints\", \"calming\", \"turmeric\" or \"DMI\".",
+        "suggestions": "joints, calming, turmeric, skin, digestion"
+      }
+    }
+  },
+  "order": ["results"]
+}

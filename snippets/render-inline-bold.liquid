@@ -1,0 +1,20 @@
+{%- comment -%}
+  Renders **bold** markdown in a plain-text paragraph by splitting on `**` and
+  wrapping every other segment with <strong>. Used wherever a metafield stores
+  text with **bold** emphasis (about.paragraphs, additional_info).
+
+  Usage: {% render 'render-inline-bold', text: paragraph %}
+{%- endcomment -%}
+
+{%- liquid
+  assign text_raw = text | default: ''
+  assign segments = text_raw | split: '**'
+-%}
+{%- for segment in segments -%}
+  {%- assign segment_position = forloop.index0 | modulo: 2 -%}
+  {%- if segment_position == 1 -%}
+    <strong>{{ segment }}</strong>
+  {%- else -%}
+    {{ segment }}
+  {%- endif -%}
+{%- endfor -%}

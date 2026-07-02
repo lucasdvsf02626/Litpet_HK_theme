@@ -1,0 +1,138 @@
+{%- liquid
+  assign article = article
+  assign blog = blog
+  assign read_time = article.metafields.litpet.read_time
+  assign author_role = article.metafields.litpet.author_role
+  assign cta_label = article.metafields.litpet.cta_label | default: section.settings.cta_label
+  assign cta_url = article.metafields.litpet.cta_url | default: section.settings.cta_url
+-%}
+
+<article class="litpet-article" {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-article__inner">
+
+    {%- comment -%} Header {%- endcomment -%}
+    <nav class="litpet-article__breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{ blog.url }}">{{ blog.title }}</a>
+      {%- if article.tags.size > 0 -%}
+        <span aria-hidden="true">/</span>
+        <span>{{ article.tags.first }}</span>
+      {%- endif -%}
+    </nav>
+
+    {%- if article.tags.size > 0 -%}
+      <p class="litpet-eyebrow">{{ article.tags.first }}</p>
+    {%- endif -%}
+    <h1 class="litpet-h1 litpet-article__title">{{ article.title }}</h1>
+    <p class="litpet-article__meta">
+      {{ article.author }}
+      {%- if author_role != blank %} &middot; {{ author_role }}{% endif -%}
+      &middot; {{ article.published_at | date: '%d/%m/%Y' }}
+      {%- if read_time != blank %} &middot; {{ read_time }}{% endif -%}
+    </p>
+
+    {%- if article.image != blank -%}
+      <div class="litpet-article__hero">
+        {{ article.image | image_url: width: 1600 | image_tag: loading: 'eager', fetchpriority: 'high', width: 1600, height: 900, alt: article.title, class: 'litpet-article__hero-img' }}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Body {%- endcomment -%}
+    <div class="litpet-article__prose rte">
+      {{ article.content }}
+    </div>
+
+    {%- comment -%} Inline CTA {%- endcomment -%}
+    {%- if cta_label != blank -%}
+      <div class="litpet-article__cta">
+        <h3 class="litpet-h3">{{ section.settings.cta_heading }}</h3>
+        <p class="litpet-muted">{{ section.settings.cta_body }}</p>
+        <a href="{{ cta_url | default: '#' }}" class="litpet-btn litpet-btn-accent litpet-btn-pill">{{ cta_label }}</a>
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Comments (if enabled) {%- endcomment -%}
+    {%- if blog.comments_enabled? -%}
+      <div class="litpet-article__comments">
+        {%- if article.comments_count > 0 -%}
+          <h3 class="litpet-h3">{{ article.comments_count }} comment{% if article.comments_count != 1 %}s{% endif %}</h3>
+          {%- for comment in article.comments -%}
+            <div class="litpet-article__comment">
+              <p class="litpet-article__comment-author">{{ comment.author }}</p>
+              <div class="litpet-article__comment-body">{{ comment.content }}</div>
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</article>
+
+{%- comment -%} Article JSON-LD {%- endcomment -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ article.title | json }},
+  "datePublished": {{ article.published_at | date: '%Y-%m-%d' | json }},
+  "author": { "@type": "Person", "name": {{ article.author | json }} },
+  "publisher": { "@type": "Organization", "name": {{ shop.name | json }} }
+  {%- if article.image %},
+  "image": {{ article.image | image_url: width: 1200 | prepend: 'https:' | json }}
+  {%- endif -%}
+}
+</script>
+
+{%- stylesheet -%}
+.litpet-article { padding-block: var(--space-8); }
+.litpet-article__inner { max-width: 44rem; margin-inline: auto; }
+.litpet-article__breadcrumb { display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--fs-small); color: hsl(var(--muted-foreground)); margin-bottom: var(--space-4); }
+.litpet-article__breadcrumb a:hover { color: hsl(var(--foreground)); }
+.litpet-article__title { margin: var(--space-2) 0; }
+.litpet-article__meta { font-size: var(--fs-small); color: hsl(var(--muted-foreground)); margin: 0 0 var(--space-6); }
+.litpet-article__hero { border-radius: var(--radius-xl); overflow: hidden; margin-bottom: var(--space-8); background-color: hsl(var(--card)); }
+.litpet-article__hero-img { width: 100%; height: auto; object-fit: contain; display: block; }
+.litpet-article__prose { line-height: var(--lh-loose); color: hsl(var(--foreground)); }
+.litpet-article__prose h2 { font-family: var(--font-display); font-size: 24px; margin: var(--space-8) 0 var(--space-3); }
+.litpet-article__prose h3 { font-family: var(--font-display); font-size: 19px; margin: var(--space-6) 0 var(--space-2); }
+.litpet-article__prose p { margin: 0 0 var(--space-4); }
+.litpet-article__prose ul, .litpet-article__prose ol { margin: 0 0 var(--space-4); padding-left: var(--space-5); }
+.litpet-article__prose li { margin-bottom: var(--space-2); }
+.litpet-article__prose img { border-radius: var(--radius-lg); margin: var(--space-4) 0; }
+.litpet-article__prose blockquote {
+  font-family: var(--font-display); font-style: italic; font-size: 19px;
+  border-left: 3px solid hsl(var(--primary));
+  padding-left: var(--space-4); margin: var(--space-6) 0;
+  color: hsl(var(--foreground));
+}
+.litpet-article__cta {
+  margin-top: var(--space-10);
+  background-color: hsl(var(--card));
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  text-align: center;
+  display: flex; flex-direction: column; gap: var(--space-3); align-items: center;
+}
+.litpet-article__comments { margin-top: var(--space-10); border-top: 1px solid hsl(var(--border)); padding-top: var(--space-6); }
+.litpet-article__comment { padding: var(--space-4) 0; border-bottom: 1px solid hsl(var(--border)); }
+.litpet-article__comment-author { font-weight: var(--fw-semibold); margin: 0 0 var(--space-1); }
+.litpet-article__comment-body { color: hsl(var(--muted-foreground)); }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Article body",
+  "tag": "section",
+  "class": "section-article-body",
+  "settings": [
+    { "type": "header", "content": "Inline CTA card" },
+    { "type": "text", "id": "cta_heading", "label": "CTA heading", "default": "Find what your dog needs." },
+    { "type": "textarea", "id": "cta_body", "label": "CTA body", "default": "Take a 2-minute assessment and get a vet-formulated match." },
+    { "type": "text", "id": "cta_label", "label": "CTA label (fallback)", "default": "Take the Doggy DMI" },
+    { "type": "url", "id": "cta_url", "label": "CTA link (fallback)" }
+  ],
+  "enabled_on": { "templates": ["article"] }
+}
+{% endschema %}

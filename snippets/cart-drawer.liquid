@@ -1,0 +1,260 @@
+{%- comment -%}
+  Slide-over cart drawer. Rendered once globally in layout/theme.liquid.
+  Theme JS opens/closes via [data-litpet-cart-open] / [data-litpet-cart-close]
+  and re-renders the contents on every cart change via /cart.js fetch + this
+  snippet (Section Rendering API uses the cart-drawer section if present,
+  but a snippet works fine here because cart updates re-render the markup
+  client-side from /cart.js JSON).
+
+  Free-shipping threshold is read from settings.free_shipping_threshold_gbp.
+{%- endcomment -%}
+
+{%- liquid
+  assign threshold_gbp = settings.free_shipping_threshold_gbp | default: 40
+  assign threshold_amt = threshold_gbp | times: 100
+  assign remaining     = threshold_amt | minus: cart.total_price
+  if remaining < 0
+    assign remaining = 0
+  endif
+  assign progress_pct  = cart.total_price | times: 100.0 | divided_by: threshold_amt
+  if progress_pct > 100
+    assign progress_pct = 100
+  endif
+-%}
+
+<div
+  id="LitpetCartDrawer"
+  class="litpet-cart-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="LitpetCartDrawerHeading"
+  aria-hidden="true"
+  data-open="false"
+>
+  <div class="litpet-cart-drawer__backdrop" data-litpet-cart-close></div>
+
+  <aside class="litpet-cart-drawer__panel" tabindex="-1">
+    <header class="litpet-cart-drawer__header">
+      <h2 id="LitpetCartDrawerHeading" class="litpet-h3 litpet-cart-drawer__title">
+        Your cart
+        <span class="litpet-cart-drawer__count" data-litpet-cart-count-text>
+          ({{ cart.item_count }})
+        </span>
+      </h2>
+      <button
+        type="button"
+        class="litpet-icon-btn"
+        aria-label="Close cart"
+        data-litpet-cart-close
+      >
+        {% render 'icon', icon: 'close', size: 22 %}
+      </button>
+    </header>
+
+    {%- if threshold_gbp > 0 -%}
+      <div class="litpet-cart-drawer__progress" data-litpet-shipping-progress>
+        {%- if remaining <= 0 -%}
+          <p class="litpet-small">
+            {% render 'icon', icon: 'check', size: 14 %}
+            You qualify for <strong>free UK shipping</strong>.
+          </p>
+        {%- else -%}
+          <p class="litpet-small">
+            Add <strong>{{ remaining | money }}</strong> more for free UK shipping.
+          </p>
+        {%- endif -%}
+        <div class="litpet-cart-drawer__bar" aria-hidden="true">
+          <div class="litpet-cart-drawer__bar-fill" style="width: {{ progress_pct }}%;"></div>
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div class="litpet-cart-drawer__body" data-litpet-cart-body>
+      {%- if cart.item_count > 0 -%}
+        <ul class="litpet-cart-items" data-litpet-cart-items>
+          {%- for line_item in cart.items -%}
+            {% render 'cart-line-item', line_item: line_item %}
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <div class="litpet-cart-drawer__empty" data-litpet-cart-empty>
+          <p class="litpet-h3">Your cart is empty</p>
+          <p class="litpet-muted">Start with our bestsellers.</p>
+          <a href="{{ routes.all_products_collection_url }}" class="litpet-btn litpet-btn-primary litpet-btn-pill" data-litpet-cart-close>
+            Shop all products
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if cart.item_count > 0 -%}
+      <footer class="litpet-cart-drawer__footer" data-litpet-cart-footer>
+        <div class="litpet-cart-drawer__subtotal">
+          <span class="litpet-small">Subtotal</span>
+          <span class="litpet-h3" data-litpet-cart-subtotal>{{ cart.total_price | money }}</span>
+        </div>
+        <p class="litpet-small litpet-muted">Shipping &amp; taxes calculated at checkout.</p>
+        <a
+          href="{{ routes.cart_url }}"
+          class="litpet-btn litpet-btn-outline litpet-btn-pill litpet-btn-block"
+        >
+          View cart
+        </a>
+        <form action="{{ routes.cart_url }}" method="post" novalidate>
+          <button
+            type="submit"
+            name="checkout"
+            class="litpet-btn litpet-btn-primary litpet-btn-pill litpet-btn-block"
+          >
+            Checkout
+          </button>
+        </form>
+      </footer>
+    {%- endif -%}
+  </aside>
+</div>
+
+{%- stylesheet -%}
+.litpet-cart-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+.litpet-cart-drawer[data-open="true"] { pointer-events: auto; }
+
+.litpet-cart-drawer__backdrop {
+  position: absolute; inset: 0;
+  background-color: rgba(98, 59, 42, 0.45);
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease);
+}
+.litpet-cart-drawer[data-open="true"] .litpet-cart-drawer__backdrop { opacity: 1; }
+
+.litpet-cart-drawer__panel {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--color-white);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-xl);
+  transform: translateX(100%);
+  transition: transform var(--duration-slow) var(--ease);
+}
+.litpet-cart-drawer[data-open="true"] .litpet-cart-drawer__panel { transform: translateX(0); }
+
+.litpet-cart-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid hsl(var(--border));
+}
+.litpet-cart-drawer__title { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); }
+.litpet-cart-drawer__count { font-size: var(--fs-body); color: hsl(var(--muted-foreground)); font-weight: var(--fw-regular); }
+
+.litpet-cart-drawer__progress {
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid hsl(var(--border));
+  background-color: hsl(var(--card));
+}
+.litpet-cart-drawer__bar {
+  margin-top: var(--space-2);
+  height: 4px;
+  background-color: hsl(var(--border));
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.litpet-cart-drawer__bar-fill {
+  height: 100%;
+  background-color: hsl(var(--accent));
+  border-radius: var(--radius-pill);
+  transition: width var(--duration-slow) var(--ease);
+}
+
+.litpet-cart-drawer__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-6);
+}
+
+.litpet-cart-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+
+.litpet-cart-item {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  background-color: hsl(var(--card));
+  border-radius: var(--radius-lg);
+  align-items: start;
+}
+.litpet-cart-item__img {
+  width: 80px; height: 80px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--color-white);
+  display: flex; align-items: center; justify-content: center;
+}
+.litpet-cart-item__img img { width: 100%; height: 100%; object-fit: cover; }
+.litpet-cart-item__img-placeholder { width: 100%; height: 100%; background-color: hsl(var(--border)); display: block; }
+
+.litpet-cart-item__body { display: flex; flex-direction: column; gap: var(--space-1); }
+.litpet-cart-item__title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-semibold);
+  font-size: 15px;
+  color: hsl(var(--foreground));
+  line-height: var(--lh-snug);
+}
+.litpet-cart-item__variant,
+.litpet-cart-item__plan {
+  font-size: var(--fs-small);
+  color: hsl(var(--muted-foreground));
+  margin: 0;
+}
+.litpet-cart-item__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  gap: var(--space-3);
+}
+.litpet-cart-item__price { font-weight: var(--fw-bold); margin: 0; }
+
+.litpet-cart-item__remove {
+  background: none; border: 0; cursor: pointer;
+  width: 32px; height: 32px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: hsl(var(--muted-foreground));
+  border-radius: var(--radius-md);
+}
+.litpet-cart-item__remove:hover { color: hsl(var(--destructive)); }
+
+.litpet-cart-drawer__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-12) var(--space-4);
+}
+
+.litpet-cart-drawer__footer {
+  padding: var(--space-5) var(--space-6);
+  border-top: 1px solid hsl(var(--border));
+  display: flex; flex-direction: column; gap: var(--space-3);
+  background-color: var(--color-white);
+}
+.litpet-cart-drawer__subtotal {
+  display: flex; align-items: baseline; justify-content: space-between;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .litpet-cart-drawer__panel,
+  .litpet-cart-drawer__backdrop { transition: none; }
+}
+{%- endstylesheet -%}

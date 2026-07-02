@@ -1,0 +1,210 @@
+{{ 'hall-of-herbs.css' | asset_url | stylesheet_tag }}
+<section class="hall-section hall-core" data-reveal {{ section.shopify_attributes }}>
+  <div class="litpet-container">
+    {%- if section.settings.heading != blank or section.settings.sub != blank -%}
+      <div class="hall-core__head">
+        {%- if section.settings.heading != blank -%}<h2 class="hall-core__title">{{ section.settings.heading }}</h2>{%- endif -%}
+        {%- if section.settings.sub != blank -%}<p class="hall-core__sub">{{ section.settings.sub }}</p>{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="hall-core__grid">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign illus_url = ''
+          if block.settings.illus != blank
+            assign illus_url = block.settings.illus | image_url: width: 400
+          elsif block.settings.illus_asset != blank
+            assign illus_url = block.settings.illus_asset | asset_url
+          endif
+          assign title_url = ''
+          if block.settings.title_image != blank
+            assign title_url = block.settings.title_image | image_url: width: 600
+          elsif block.settings.title_image_asset != blank
+            assign title_url = block.settings.title_image_asset | asset_url
+          endif
+        -%}
+        <article class="hall-card" data-card-num="{{ block.settings.number | escape }}" {{ block.shopify_attributes }}>
+          {%- comment -%} PART 1 — header + botanical illustration {%- endcomment -%}
+          <div class="hall-card__head">
+            <div class="hall-card__illus-wrap">
+              {%- if illus_url != blank -%}
+                <img class="hall-card__illus" src="{{ illus_url }}" alt="Botanical illustration of {{ block.settings.latin | default: block.settings.name | escape }}" loading="lazy">
+              {%- endif -%}
+            </div>
+            <div class="hall-card__headtext">
+              {%- if title_url != blank -%}
+                <img class="hall-card__titleimg" src="{{ title_url }}" alt="{{ block.settings.latin | default: block.settings.name | escape }}" loading="lazy">
+              {%- else -%}
+                <div class="hall-card__namebox">
+                  <div class="hall-card__namebox-row">
+                    {%- if block.settings.number != blank -%}<span class="hall-card__namebox-num">{{ block.settings.number }}</span>{%- endif -%}
+                    {%- if block.settings.latin != blank -%}<span class="hall-card__namebox-botanical">{{ block.settings.latin }}</span>{%- endif -%}
+                  </div>
+                  {%- if block.settings.family != blank -%}
+                    <hr class="hall-card__namebox-rule">
+                    <div class="hall-card__namebox-family">{{ block.settings.family }}</div>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+              <div class="hall-card__meta">
+                {%- if block.settings.meta_1 != blank -%}
+                  {%- if block.settings.meta_label_1 != blank -%}<h4>{{ block.settings.meta_label_1 }}</h4>{%- endif -%}
+                  {{ block.settings.meta_1 }}
+                {%- endif -%}
+                {%- if block.settings.meta_2 != blank -%}
+                  {%- if block.settings.meta_label_2 != blank -%}<h4>{{ block.settings.meta_label_2 }}</h4>{%- endif -%}
+                  {{ block.settings.meta_2 }}
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+
+          {%- if block.settings.activity != blank -%}
+            <hr class="hall-card__rule">
+            {%- comment -%} PART 2 — functional activity + representative compound {%- endcomment -%}
+            <div class="hall-card__block">
+              {%- if block.settings.activity_heading != blank -%}<h4 class="hall-card__h">{{ block.settings.activity_heading }}</h4>{%- endif -%}
+              <div class="hall-card__body">{{ block.settings.activity }}</div>
+            </div>
+          {%- endif -%}
+
+          {%- capture compounds_html -%}
+            {%- for i in (1..4) -%}
+              {%- liquid
+                assign c_pick_key = 'compound_' | append: i
+                assign c_asset_key = 'compound_' | append: i | append: '_asset'
+                assign c_cap_key = 'compound_' | append: i | append: '_caption'
+                assign c_formula_key = 'compound_' | append: i | append: '_formula'
+                assign c_pick = block.settings[c_pick_key]
+                assign c_asset = block.settings[c_asset_key]
+                assign c_cap = block.settings[c_cap_key]
+                assign c_formula = block.settings[c_formula_key]
+                assign c_url = ''
+                if c_pick != blank
+                  assign c_url = c_pick | image_url: width: 400
+                elsif c_asset != blank
+                  assign c_url = c_asset | asset_url
+                endif
+                assign c_alt = c_cap | append: ' ' | append: c_formula | strip_html | strip
+              -%}
+              {%- if c_url != blank -%}
+                <div class="hall-card__compound">
+                  {%- if c_cap != blank -%}<span>{{ c_cap }}</span>{%- endif -%}
+                  {%- if c_formula != blank -%}<span class="hall-card__formula">{{ c_formula }}</span>{%- endif -%}
+                  <img src="{{ c_url }}" alt="{{ c_alt | escape }}" loading="lazy">
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endcapture -%}
+          {%- if compounds_html contains '<img' -%}
+            <div class="hall-card__block">
+              {%- if block.settings.compounds_heading != blank -%}<h4 class="hall-card__h">{{ block.settings.compounds_heading }}</h4>{%- endif -%}
+              <div class="hall-card__compounds">{{ compounds_html }}</div>
+            </div>
+          {%- endif -%}
+
+          {%- capture products_html -%}
+            {%- for i in (1..5) -%}
+              {%- assign p_key = 'product_' | append: i -%}
+              {%- assign prod = block.settings[p_key] -%}
+              {%- if prod != blank -%}
+                <a class="hall-card__product" href="{{ prod.url }}">
+                  <span class="hall-card__product-num">{{ i }}</span>
+                  {%- if prod.featured_image != blank -%}
+                    <img src="{{ prod.featured_image | image_url: width: 300 }}" alt="{{ prod.title | escape }}" loading="lazy">
+                  {%- else -%}
+                    <!-- TODO: product image missing for {{ prod.title | escape }} -->
+                  {%- endif -%}
+                  <span>{{ prod.title }}</span>
+                </a>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endcapture -%}
+          {%- if products_html contains '<a' -%}
+            <hr class="hall-card__rule">
+            {%- comment -%} PART 3 — shoppable products {%- endcomment -%}
+            <div class="hall-card__block">
+              {%- if block.settings.products_heading != blank -%}<h4 class="hall-card__h">{{ block.settings.products_heading }}</h4>{%- endif -%}
+              <div class="hall-card__products">{{ products_html }}</div>
+            </div>
+          {%- endif -%}
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hall core ingredients",
+  "tag": "section",
+  "class": "section-hall-core",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Section heading", "default": "Core Ingredients" },
+    { "type": "text", "id": "sub", "label": "Section subheading", "default": "The botanicals at the heart of our formulas." }
+  ],
+  "blocks": [
+    {
+      "type": "ingredient",
+      "name": "Ingredient",
+      "settings": [
+        { "type": "text", "id": "number", "label": "Number", "default": "Nº 01" },
+        { "type": "checkbox", "id": "feature", "label": "Feature (full-width)", "default": false },
+        { "type": "image_picker", "id": "title_image", "label": "Name graphic" },
+        { "type": "text", "id": "title_image_asset", "label": "OR name graphic — asset filename", "info": "e.g. hall-ing-ganoderma-title.png" },
+        { "type": "text", "id": "name", "label": "Common name" },
+        { "type": "text", "id": "latin", "label": "Latin name" },
+        { "type": "text", "id": "family", "label": "Family / classification", "info": "e.g. Polyporaceae" },
+        { "type": "image_picker", "id": "illus", "label": "Botanical illustration" },
+        { "type": "text", "id": "illus_asset", "label": "OR illustration — asset filename", "info": "e.g. hall-ing-ganoderma-illus.jpg" },
+        { "type": "header", "content": "Metadata" },
+        { "type": "text", "id": "meta_label_1", "label": "Meta label 1", "default": "Habitat" },
+        { "type": "richtext", "id": "meta_1", "label": "Meta 1" },
+        { "type": "text", "id": "meta_label_2", "label": "Meta label 2", "default": "Heritage" },
+        { "type": "richtext", "id": "meta_2", "label": "Meta 2" },
+        { "type": "header", "content": "Functional activity" },
+        { "type": "text", "id": "activity_heading", "label": "Heading", "default": "Functional Activity" },
+        { "type": "richtext", "id": "activity", "label": "Body", "info": "Add your own ingredient description here." },
+        { "type": "header", "content": "Key compounds" },
+        { "type": "text", "id": "compounds_heading", "label": "Heading", "default": "Key Compounds" },
+        { "type": "image_picker", "id": "compound_1", "label": "Compound 1" },
+        { "type": "text", "id": "compound_1_asset", "label": "OR compound 1 — asset filename" },
+        { "type": "text", "id": "compound_1_caption", "label": "Compound 1 caption" },
+        { "type": "text", "id": "compound_1_formula", "label": "Compound 1 formula", "info": "HTML ok for <sub>/<sup>, e.g. C<sub>30</sub>H<sub>44</sub>O<sub>7</sub>" },
+        { "type": "image_picker", "id": "compound_2", "label": "Compound 2" },
+        { "type": "text", "id": "compound_2_asset", "label": "OR compound 2 — asset filename" },
+        { "type": "text", "id": "compound_2_caption", "label": "Compound 2 caption" },
+        { "type": "text", "id": "compound_2_formula", "label": "Compound 2 formula", "info": "HTML ok for <sub>/<sup>" },
+        { "type": "image_picker", "id": "compound_3", "label": "Compound 3" },
+        { "type": "text", "id": "compound_3_asset", "label": "OR compound 3 — asset filename" },
+        { "type": "text", "id": "compound_3_caption", "label": "Compound 3 caption" },
+        { "type": "text", "id": "compound_3_formula", "label": "Compound 3 formula", "info": "HTML ok for <sub>/<sup>" },
+        { "type": "image_picker", "id": "compound_4", "label": "Compound 4" },
+        { "type": "text", "id": "compound_4_asset", "label": "OR compound 4 — asset filename" },
+        { "type": "text", "id": "compound_4_caption", "label": "Compound 4 caption" },
+        { "type": "text", "id": "compound_4_formula", "label": "Compound 4 formula", "info": "HTML ok for <sub>/<sup>" },
+        { "type": "header", "content": "Found in (product links)" },
+        { "type": "text", "id": "products_heading", "label": "Heading", "default": "Found In" },
+        { "type": "product", "id": "product_1", "label": "Product 1" },
+        { "type": "product", "id": "product_2", "label": "Product 2" },
+        { "type": "product", "id": "product_3", "label": "Product 3" },
+        { "type": "product", "id": "product_4", "label": "Product 4" },
+        { "type": "product", "id": "product_5", "label": "Product 5" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hall core ingredients",
+      "blocks": [
+        { "type": "ingredient" },
+        { "type": "ingredient" },
+        { "type": "ingredient" },
+        { "type": "ingredient" }
+      ]
+    }
+  ]
+}
+{% endschema %}

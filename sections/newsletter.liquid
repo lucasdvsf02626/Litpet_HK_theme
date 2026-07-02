@@ -1,0 +1,102 @@
+{%- liquid
+  assign heading_default = section.settings.heading_default
+  assign body_default    = section.settings.body_default
+  assign heading_success = section.settings.heading_success
+  assign body_success    = section.settings.body_success
+  assign confirmation    = section.settings.confirmation
+  assign placeholder     = section.settings.placeholder
+  assign btn_idle        = section.settings.btn_idle
+-%}
+
+<section class="litpet-section litpet-newsletter" data-reveal {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-newsletter__inner">
+    {% form 'customer', class: 'litpet-newsletter__form', novalidate: 'novalidate' %}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+
+      {%- if form.posted_successfully? -%}
+        <h2 class="litpet-h2">{{ heading_success }}</h2>
+        {%- if body_success != blank -%}
+          <p class="litpet-body litpet-muted">{{ body_success }}</p>
+        {%- endif -%}
+        <p class="litpet-newsletter__confirmation">{{ confirmation }}</p>
+      {%- else -%}
+        <h2 class="litpet-h2">{{ heading_default }}</h2>
+        {%- if body_default != blank -%}
+          <p class="litpet-body litpet-muted">{{ body_default }}</p>
+        {%- endif -%}
+
+        <div class="litpet-newsletter__row">
+          <label for="LitpetNewsletterEmail" class="litpet-sr-only">Email address</label>
+          <input
+            type="email"
+            id="LitpetNewsletterEmail"
+            name="contact[email]"
+            placeholder="{{ placeholder }}"
+            autocomplete="email"
+            required
+            class="litpet-input litpet-newsletter__email"
+          >
+          <button type="submit" class="litpet-btn litpet-btn-accent litpet-btn-pill litpet-newsletter__submit">
+            {{ btn_idle }}
+          </button>
+        </div>
+
+        {%- if form.errors -%}
+          <p class="litpet-form-error" role="alert" aria-live="assertive">
+            {{ form.errors | default_errors }}
+          </p>
+        {%- endif -%}
+      {%- endif -%}
+    {% endform %}
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-newsletter { background-color: hsl(var(--highlight-soft)); }
+.litpet-newsletter__inner {
+  max-width: 36rem;
+  text-align: center;
+  display: flex; flex-direction: column; gap: var(--space-3);
+}
+.litpet-newsletter__form { display: contents; }
+.litpet-newsletter__row {
+  display: flex; flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.litpet-newsletter__email {
+  border-radius: var(--radius-pill);
+  padding-inline: var(--space-5);
+  background-color: var(--color-white);
+}
+.litpet-newsletter__submit { box-shadow: var(--shadow-md); }
+.litpet-newsletter__confirmation {
+  margin-top: var(--space-3);
+  font-weight: var(--fw-semibold);
+  color: hsl(var(--primary));
+}
+@media (min-width: 640px) {
+  .litpet-newsletter__row { flex-direction: row; }
+  .litpet-newsletter__email { flex: 1; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "tag": "section",
+  "class": "section-newsletter",
+  "settings": [
+    { "type": "text", "id": "heading_default", "label": "Heading (default)", "default": "Join the LitPet family." },
+    { "type": "textarea", "id": "body_default", "label": "Body (default)", "default": "Subscribe for exclusive access to offers, health tips, and more." },
+    { "type": "text", "id": "placeholder", "label": "Email placeholder", "default": "Enter your email" },
+    { "type": "text", "id": "btn_idle", "label": "Submit button label", "default": "Subscribe" },
+    { "type": "text", "id": "heading_success", "label": "Heading (success)", "default": "Join our community" },
+    { "type": "textarea", "id": "body_success", "label": "Body (success)", "default": "Get exclusive discounts, early access to new LitPet products, events and much more!" },
+    { "type": "text", "id": "confirmation", "label": "Confirmation line", "default": "Thanks! You are now subscribed to our email newsletter!" }
+  ],
+  "presets": [
+    { "name": "Newsletter" }
+  ]
+}
+{% endschema %}

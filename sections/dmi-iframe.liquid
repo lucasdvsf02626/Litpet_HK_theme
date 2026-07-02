@@ -1,0 +1,98 @@
+{%- liquid
+  assign tool_url = section.settings.tool_url | default: settings.dmi_tool_url
+-%}
+
+<section class="litpet-section litpet-dmi" {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-dmi__inner">
+
+    <div class="litpet-dmi__bar">
+      <a href="{{ routes.root_url }}" class="litpet-dmi__back">← Back to shop</a>
+    </div>
+
+    <div class="litpet-dmi__head">
+      <h1 class="litpet-h1">{{ section.settings.heading }}</h1>
+      {%- if section.settings.intro != blank -%}
+        <p class="litpet-muted">{{ section.settings.intro }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.disclaimer != blank -%}
+      <div class="litpet-dmi__notice">
+        <p>{{ section.settings.disclaimer }}</p>
+      </div>
+    {%- endif -%}
+
+    {%- if tool_url != blank -%}
+      <div class="litpet-dmi__frame-wrap">
+        <iframe
+          src="{{ tool_url }}"
+          title="{{ section.settings.heading | escape }}"
+          class="litpet-dmi__frame"
+          loading="lazy"
+          allow="clipboard-write; camera; geolocation"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+    {%- else -%}
+      <p class="litpet-center litpet-muted">DMI tool URL not configured.</p>
+    {%- endif -%}
+
+    {%- if section.settings.footer_note != blank -%}
+      <p class="litpet-dmi__footer">{{ section.settings.footer_note }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-dmi__inner { max-width: 64rem; margin-inline: auto; }
+.litpet-dmi__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.litpet-dmi__back, .litpet-dmi__external { font-size: var(--fs-small); color: hsl(var(--muted-foreground)); display: inline-flex; align-items: center; gap: 4px; }
+.litpet-dmi__back:hover, .litpet-dmi__external:hover { color: hsl(var(--foreground)); }
+.litpet-dmi__head { text-align: center; margin-bottom: var(--space-6); }
+.litpet-dmi__head .litpet-muted { margin-top: var(--space-2); }
+.litpet-dmi__notice {
+  background-color: hsl(var(--highlight-soft));
+  border: 1px solid hsl(var(--accent) / 0.4);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin-bottom: var(--space-6);
+  font-size: var(--fs-small);
+  line-height: var(--lh-loose);
+}
+.litpet-dmi__frame-wrap {
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  background-color: var(--color-white);
+}
+.litpet-dmi__frame {
+  width: 100%;
+  height: min(85vh, 1000px);
+  min-height: 640px;
+  border: 0;
+  display: block;
+}
+.litpet-dmi__footer {
+  text-align: center;
+  font-style: italic;
+  font-size: var(--fs-small);
+  color: hsl(var(--muted-foreground));
+  margin-top: var(--space-4);
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "DMI tool iframe",
+  "tag": "section",
+  "class": "section-dmi-iframe",
+  "settings": [
+    { "type": "text", "id": "tool_url", "label": "Tool URL (defaults to theme setting)" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Doggy Mass Index (DMI)" },
+    { "type": "textarea", "id": "intro", "label": "Intro", "default": "A refined, playful check-in to guide smarter portions for your dog." },
+    { "type": "richtext", "id": "disclaimer", "label": "Disclaimer box", "default": "<p><strong>Educational tool, not veterinary advice.</strong> The DMI is designed to help you spot patterns and start a conversation with your vet. If your dog is unwell, pregnant, under 6 months, or has a medical condition, please speak with your vet before changing diet or routine.</p>" },
+    { "type": "text", "id": "footer_note", "label": "Footer note", "default": "Results are guidance only. Always consult a qualified veterinarian for medical concerns." }
+  ],
+  "enabled_on": { "templates": ["page"] }
+}
+{% endschema %}

@@ -1,0 +1,41 @@
+<section class="litpet-section litpet-404" {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-404__inner">
+    <p class="litpet-404__code">404</p>
+    <h1 class="litpet-h2">{{ section.settings.heading }}</h1>
+    {%- if section.settings.body != blank -%}
+      <p class="litpet-muted">{{ section.settings.body }}</p>
+    {%- endif -%}
+    <div class="litpet-404__ctas">
+      <a href="{{ routes.root_url }}" class="litpet-btn litpet-btn-primary litpet-btn-pill">{{ section.settings.cta_label }}</a>
+      <a href="{{ routes.all_products_collection_url }}" class="litpet-btn litpet-btn-outline litpet-btn-pill">Shop all products</a>
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-404 { min-height: 50vh; display: flex; align-items: center; }
+.litpet-404__inner { max-width: 32rem; margin-inline: auto; text-align: center; }
+.litpet-404__code {
+  font-family: var(--font-display);
+  font-size: 72px;
+  font-weight: var(--fw-bold);
+  color: hsl(var(--primary) / 0.3);
+  line-height: 1;
+  margin: 0 0 var(--space-2);
+}
+.litpet-404__ctas { display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap; margin-top: var(--space-6); }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "404 not found",
+  "tag": "section",
+  "class": "section-not-found",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Oops! Page not found" },
+    { "type": "textarea", "id": "body", "label": "Body", "default": "The page you're looking for doesn't exist or has moved." },
+    { "type": "text", "id": "cta_label", "label": "CTA label", "default": "Return to Home" }
+  ],
+  "enabled_on": { "templates": ["404"] }
+}
+{% endschema %}

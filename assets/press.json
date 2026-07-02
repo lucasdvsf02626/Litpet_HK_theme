@@ -1,0 +1,9 @@
+[
+  { "slug": "vogue-march-2026",            "image": "press-vogue-mar-2026.jpg",              "title": "Vogue — March 2026",            "publication": "British Vogue",      "url": "/blogs/press/vogue-march-2026" },
+  { "slug": "vogue-february-2026",         "image": "press-vogue-feb-2026.png",              "title": "Vogue — February 2026",         "publication": "British Vogue",      "url": "/blogs/press/vogue-february-2026" },
+  { "slug": "vogue-january-2026",          "image": "press-vogue-jan-2026.png",              "title": "Vogue — January 2026",          "publication": "British Vogue",      "url": "/blogs/press/vogue-january-2026" },
+  { "slug": "all-paws-may-2025",           "image": "press-all-paws-may2025.webp",           "title": "All Paws — May 2025",           "publication": "All Paws",           "url": "/blogs/press/all-paws-may-2025" },
+  { "slug": "pets-international-may-2025", "image": "press-pets-international-may2025.webp", "title": "Pets International — May 2025", "publication": "Pets International", "url": "/blogs/press/pets-international-may-2025" },
+  { "slug": "edition-dog",                 "image": "press-edition-dog.webp",                "title": "Edition Dog Magazine",          "publication": "Edition Dog",        "url": "/blogs/press/edition-dog" },
+  { "slug": "pets-international-sep-2024", "image": "press-pets-international-sep2024.webp", "title": "Pets International — Sep 2024", "publication": "Pets International", "url": "/blogs/press/pets-international-sep-2024" }
+]

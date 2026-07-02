@@ -1,0 +1,155 @@
+{%- liquid
+  assign product = product
+  assign override = product.metafields.litpet.product_faqs.value
+  assign heading = section.settings.heading
+-%}
+
+<section class="litpet-section section-warm litpet-pdp-faq" {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-pdp-faq__inner">
+    <h2 class="litpet-h2 litpet-center">{{ heading }}</h2>
+
+    <div class="litpet-pdp-faq__list" data-litpet-pdp-faq>
+      {%- if override.size > 0 -%}
+        {%- for faq in override -%}
+          <div class="litpet-pdp-faq__item" data-open="{% if forloop.index <= 2 %}true{% else %}false{% endif %}">
+            <button type="button" class="litpet-pdp-faq__trigger" aria-expanded="{% if forloop.index <= 2 %}true{% else %}false{% endif %}" data-litpet-pdp-faq-trigger>
+              <span>{{ faq.q }}</span>
+              {% render 'icon', icon: 'chevron-down', size: 18, classes: 'litpet-pdp-faq__chevron' %}
+            </button>
+            <div class="litpet-pdp-faq__panel">
+              <div class="litpet-pdp-faq__panel-inner">{{ faq.a }}</div>
+            </div>
+          </div>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for block in section.blocks -%}
+          <div class="litpet-pdp-faq__item" data-open="{% if forloop.index <= 2 %}true{% else %}false{% endif %}" {{ block.shopify_attributes }}>
+            <button type="button" class="litpet-pdp-faq__trigger" aria-expanded="{% if forloop.index <= 2 %}true{% else %}false{% endif %}" data-litpet-pdp-faq-trigger>
+              <span>{{ block.settings.question }}</span>
+              {% render 'icon', icon: 'chevron-down', size: 18, classes: 'litpet-pdp-faq__chevron' %}
+            </button>
+            <div class="litpet-pdp-faq__panel">
+              <div class="litpet-pdp-faq__panel-inner">{{ block.settings.answer }}</div>
+            </div>
+          </div>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{%- comment -%} JSON-LD for SEO {%- endcomment -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {%- if override.size > 0 -%}
+      {%- for faq in override -%}
+        {
+          "@type": "Question",
+          "name": {{ faq.q | json }},
+          "acceptedAnswer": { "@type": "Answer", "text": {{ faq.a | json }} }
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    {%- else -%}
+      {%- for block in section.blocks -%}
+        {
+          "@type": "Question",
+          "name": {{ block.settings.question | json }},
+          "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | json }} }
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    {%- endif -%}
+  ]
+}
+</script>
+
+{%- stylesheet -%}
+.litpet-pdp-faq__inner { max-width: 768px; margin-inline: auto; }
+.litpet-pdp-faq__list { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-8); }
+.litpet-pdp-faq__item {
+  background-color: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.litpet-pdp-faq__trigger {
+  display: flex; width: 100%; align-items: center; justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background: transparent; border: 0; cursor: pointer;
+  font-family: var(--font-body);
+  font-weight: var(--fw-semibold);
+  font-size: 13px;
+  text-align: left;
+  color: hsl(var(--foreground));
+  transition: color var(--duration-base) var(--ease);
+}
+.litpet-pdp-faq__trigger:hover { color: hsl(var(--primary)); }
+.litpet-pdp-faq__trigger > span:first-child { padding-right: var(--space-3); }
+@media (min-width: 640px) {
+  .litpet-pdp-faq__trigger { padding: var(--space-4) var(--space-6); font-size: 14px; }
+}
+.litpet-pdp-faq__chevron { transition: transform var(--duration-base) var(--ease); flex-shrink: 0; }
+.litpet-pdp-faq__item[data-open="true"] .litpet-pdp-faq__chevron { transform: rotate(180deg); }
+.litpet-pdp-faq__panel {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height var(--duration-slow) var(--ease);
+}
+.litpet-pdp-faq__item[data-open="true"] .litpet-pdp-faq__panel { max-height: 2000px; }
+.litpet-pdp-faq__panel-inner {
+  padding: 0 var(--space-4) var(--space-3);
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: hsl(var(--muted-foreground));
+  line-height: var(--lh-loose);
+}
+@media (min-width: 640px) {
+  .litpet-pdp-faq__panel-inner { padding: 0 var(--space-6) var(--space-4); font-size: 14px; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Product FAQ",
+  "tag": "section",
+  "class": "section-product-faq",
+  "max_blocks": 20,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently Asked Questions" },
+    {
+      "type": "paragraph",
+      "content": "Per-product override: product.metafields.litpet.product_faqs (json). If empty, the blocks below render as brand-wide defaults."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "FAQ",
+      "settings": [
+        { "type": "text",     "id": "question", "label": "Question" },
+        { "type": "richtext", "id": "answer",   "label": "Answer" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product FAQ",
+      "blocks": [
+        { "type": "faq", "settings": { "question": "How quickly will I see results?",                      "answer": "<p>Most pet owners notice improvements within 2 weeks of consistent daily use. For best results, continue daily use for at least 4–6 weeks.</p>" } },
+        { "type": "faq", "settings": { "question": "Where are LitPet products made?",                     "answer": "<p>All LitPet products are manufactured in GMP-certified facilities in the United Kingdom. Every batch undergoes independent third-party testing for purity, potency and consistency.</p>" } },
+        { "type": "faq", "settings": { "question": "How are your ingredients sourced?",                   "answer": "<p>We work with established, audited suppliers and prioritise clinically studied, traceable ingredients. We combine evidence-based botanicals from Traditional Chinese Medicine with modern bioactives — all 100% natural, with no fillers, artificial flavours or preservatives.</p>" } },
+        { "type": "faq", "settings": { "question": "How do I use the feeding guide?",                     "answer": "<p>Each product page has a feeding guide based on your pet's weight. Powders mix easily into wet or dry food; pastes can be given straight from the tube or stirred into a meal. Always start at the recommended daily amount and adjust as needed.</p>" } },
+        { "type": "faq", "settings": { "question": "Are LitPet products safe to use long-term?",          "answer": "<p>Yes. Our formulas are designed for daily, long-term use to support everyday wellness. If your pet is on medication or has an existing condition, please consult your vet before starting any new supplement.</p>" } },
+        { "type": "faq", "settings": { "question": "Can I give LitPet supplements with my vet's medication?", "answer": "<p>We always recommend speaking with your vet before combining supplements with prescribed medication. Our formulas are designed to complement, not replace, your existing care plan.</p>" } },
+        { "type": "faq", "settings": { "question": "What is your shipping policy?",                       "answer": "<p>We offer free UK shipping on orders over £30. Orders are dispatched within 1–2 working days and typically arrive in 2–3 working days via tracked delivery.</p>" } },
+        { "type": "faq", "settings": { "question": "What is your returns and money-back guarantee?",      "answer": "<p>We offer a 30-day satisfaction guarantee. If you're not happy with your purchase, contact our team for a refund or exchange — no awkward questions.</p>" } },
+        { "type": "faq", "settings": { "question": "Is your packaging recyclable?",                       "answer": "<p>Yes. We're committed to ethical, eco-friendly practices. Our outer packaging is recyclable and we are continually working to reduce our environmental footprint.</p>" } },
+        { "type": "faq", "settings": { "question": "Are the products suitable for cats and dogs?",        "answer": "<p>Most of our paste formats are formulated for both cats and dogs. Powders in our range are designed for dogs only. Always check the individual product page for guidance.</p>" } }
+      ]
+    }
+  ],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

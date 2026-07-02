@@ -1,0 +1,105 @@
+{%- liquid
+  assign bg = section.settings.bg_style
+  assign layout = section.settings.layout
+-%}
+
+<section class="litpet-section section-{{ bg }} litpet-content-accordion litpet-content-accordion--{{ layout }}{% if section.settings.panel_style == 'brown' %} litpet-content-accordion--panel-brown{% endif %}" data-reveal {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-content-accordion__grid">
+    <div class="litpet-content-accordion__head">
+      {%- if section.settings.eyebrow != blank -%}<p class="litpet-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h2 class="litpet-h2">{{ section.settings.heading }}</h2>{%- endif -%}
+      {%- if section.settings.body != blank -%}<p class="litpet-muted">{{ section.settings.body }}</p>{%- endif -%}
+    </div>
+
+    <div class="litpet-content-accordion__list">
+      {%- for block in section.blocks -%}
+        <div class="litpet-accordion__item" {{ block.shopify_attributes }}>
+          <button type="button" class="litpet-accordion__trigger" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" data-litpet-accordion-trigger>
+            <span>{{ block.settings.title }}</span>
+            {% render 'icon', icon: 'chevron-down', size: 18, classes: 'litpet-accordion__chevron' %}
+          </button>
+          <div class="litpet-accordion__panel" data-open="{% if forloop.first %}true{% else %}false{% endif %}">
+            <div class="litpet-accordion__panel-inner">{{ block.settings.content }}</div>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-content-accordion__grid { display: grid; grid-template-columns: 1fr; gap: var(--space-6); }
+.litpet-content-accordion--split .litpet-content-accordion__grid { max-width: 72rem; margin-inline: auto; }
+@media (min-width: 1024px) {
+  .litpet-content-accordion--split .litpet-content-accordion__grid { grid-template-columns: 1fr 1.4fr; gap: var(--space-12); align-items: start; }
+}
+.litpet-content-accordion--full .litpet-content-accordion__grid { max-width: 48rem; margin-inline: auto; }
+.litpet-content-accordion__head .litpet-muted { margin-top: var(--space-3); line-height: var(--lh-loose); }
+
+/* Brown filled panel (e.g. About R&D "1 Experiment, 2 Labs"). The whole grid
+   sits inside a rounded brown card; each accordion item becomes a cream pill.
+   Matches litpet.co.uk/about. */
+.litpet-content-accordion--panel-brown .litpet-content-accordion__grid {
+  background-color: hsl(var(--primary));
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+}
+.litpet-content-accordion--panel-brown .litpet-eyebrow,
+.litpet-content-accordion--panel-brown .litpet-content-accordion__head h2 { color: var(--color-white); }
+.litpet-content-accordion--panel-brown .litpet-content-accordion__head .litpet-muted { color: hsl(0 0% 100% / 0.85); }
+.litpet-content-accordion--panel-brown .litpet-accordion__item {
+  background-color: hsl(var(--card));
+  border-bottom: 0;
+  border-radius: var(--radius-lg);
+  padding-inline: var(--space-5);
+  margin-bottom: var(--space-3);
+}
+.litpet-content-accordion--panel-brown .litpet-accordion__item:last-child { margin-bottom: 0; }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Content accordion",
+  "tag": "section",
+  "class": "section-content-accordion",
+  "max_blocks": 20,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "textarea", "id": "body", "label": "Intro body" },
+    {
+      "type": "select", "id": "layout", "label": "Layout", "default": "split",
+      "options": [
+        { "value": "split", "label": "Heading left / accordion right" },
+        { "value": "full",  "label": "Heading on top / accordion full-width" }
+      ]
+    },
+    {
+      "type": "select", "id": "bg_style", "label": "Background", "default": "white",
+      "options": [
+        { "value": "white",     "label": "White" },
+        { "value": "warm-gray", "label": "Warm gray" },
+        { "value": "cream",     "label": "Cream" }
+      ]
+    },
+    {
+      "type": "select", "id": "panel_style", "label": "Panel style", "default": "none",
+      "options": [
+        { "value": "none",  "label": "None" },
+        { "value": "brown", "label": "Brown filled panel" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Accordion item",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "richtext", "id": "content", "label": "Content" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Content accordion" } ]
+}
+{% endschema %}

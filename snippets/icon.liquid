@@ -1,0 +1,131 @@
+{%- comment -%}
+  Reusable inline SVG sprite renderer.
+  Use:  {% render 'icon', icon: 'cart', size: 24 %}
+        {% render 'icon', icon: 'instagram', size: 18, classes: 'litpet-icon' %}
+        {% render 'icon', icon: 'search', title: 'Search' %}    {%- # adds aria-label for accessibility -%}
+  Params:
+    icon     — required identifier (see case statement below)
+    size     — width AND height in px; default 24
+    classes  — extra classes added to <svg>; default ''
+    title    — optional accessible name; if omitted aria-hidden="true"
+{%- endcomment -%}
+
+{%- liquid
+  assign size    = size    | default: 24
+  assign classes = classes | default: ''
+  assign label   = title   | default: ''
+-%}
+
+{%- case icon -%}
+
+{%- when 'cart' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="M3 3h2l2.6 13a2 2 0 0 0 2 1.6h7.4a2 2 0 0 0 2-1.5L21 8H6"/>
+    <circle cx="9" cy="21" r="1"/>
+    <circle cx="18" cy="21" r="1"/>
+  </svg>
+
+{%- when 'search' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <circle cx="11" cy="11" r="7"/>
+    <path d="m21 21-4.3-4.3"/>
+  </svg>
+
+{%- when 'hamburger' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="M3 6h18M3 12h18M3 18h18"/>
+  </svg>
+
+{%- when 'close', 'x' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="M18 6 6 18M6 6l12 12"/>
+  </svg>
+
+{%- when 'chevron-down' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="m6 9 6 6 6-6"/>
+  </svg>
+
+{%- when 'chevron-right' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="m9 18 6-6-6-6"/>
+  </svg>
+
+{%- when 'arrow-right' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="M5 12h14"/>
+    <path d="m12 5 7 7-7 7"/>
+  </svg>
+
+{%- when 'plus' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="M12 5v14M5 12h14"/>
+  </svg>
+
+{%- when 'minus' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="M5 12h14"/>
+  </svg>
+
+{%- when 'trash' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="M3 6h18"/>
+    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+  </svg>
+
+{%- when 'star' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="currentColor" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="m12 2 3.1 6.5L22 9.6l-5 4.9 1.2 6.9L12 18l-6.2 3.4L7 14.5 2 9.6l6.9-1.1L12 2Z"/>
+  </svg>
+
+{%- when 'check' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="m5 13 4 4L19 7"/>
+  </svg>
+
+{%- when 'instagram' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <rect x="3" y="3" width="18" height="18" rx="5"/>
+    <circle cx="12" cy="12" r="4"/>
+    <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/>
+  </svg>
+
+{%- when 'tiktok' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="currentColor" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="M19.6 7.7a5.7 5.7 0 0 1-3.4-1.1V15a5.5 5.5 0 1 1-5.5-5.5c.3 0 .5 0 .8.1v2.7a2.8 2.8 0 1 0 1.9 2.7V3h2.6a3.8 3.8 0 0 0 3.6 3.5v1.2z"/>
+  </svg>
+
+{%- when 'linkedin' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="currentColor" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.3 18.3H5.7v-8h2.6v8zM7 9.2A1.5 1.5 0 1 1 7 6.2a1.5 1.5 0 0 1 0 3zm11.3 9.1h-2.6v-3.9c0-.9 0-2.1-1.3-2.1s-1.5 1-1.5 2v4h-2.6v-8H13v1.1a2.8 2.8 0 0 1 2.5-1.4c2.7 0 3.2 1.8 3.2 4.1v4.2z"/>
+  </svg>
+
+{%- when 'facebook' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="currentColor" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.7c0-.9.3-1.5 1.6-1.5h1.7V4.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.4H7.7V14h2.7v8h3.1z"/>
+  </svg>
+
+{%- when 'youtube' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="currentColor" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18 5 12 5 12 5s-6 0-7.8.4a2.6 2.6 0 0 0-1.8 1.8C2 9 2 12 2 12s0 3 .4 4.8c.2 1 1 1.7 1.8 1.8C6 19 12 19 12 19s6 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8c.4-1.8.4-4.8.4-4.8s0-3-.4-4.8zM10 15.5v-7l5 3.5-5 3.5z"/>
+  </svg>
+
+{%- when 'user' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+    <circle cx="12" cy="7" r="4"/>
+  </svg>
+
+{%- when 'paw' -%}
+  <svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="currentColor" class="{{ classes }}" {% if label != blank %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}>
+    <ellipse cx="6"  cy="9" rx="2" ry="2.5"/>
+    <ellipse cx="18" cy="9" rx="2" ry="2.5"/>
+    <ellipse cx="9"  cy="5" rx="1.7" ry="2.2"/>
+    <ellipse cx="15" cy="5" rx="1.7" ry="2.2"/>
+    <path d="M12 11c-3 0-6 2.5-6 5.5 0 1.6 1.4 2.5 3 2.5 1.2 0 1.8-.6 3-.6s1.8.6 3 .6c1.6 0 3-.9 3-2.5 0-3-3-5.5-6-5.5z"/>
+  </svg>
+
+{%- else -%}
+  <svg width="0" height="0" aria-hidden="true"></svg>
+{%- endcase -%}

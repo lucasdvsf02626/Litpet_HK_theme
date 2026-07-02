@@ -1,0 +1,307 @@
+{%- liquid
+  assign bg = section.settings.bg_style
+  assign align = section.settings.align
+  assign media_layout = section.settings.media_layout | default: 'overlay'
+  assign heading = section.settings.heading | default: page.title
+
+  assign image_url = ''
+  if section.settings.image != blank
+    assign image_url = section.settings.image | image_url: width: 2400
+  elsif section.settings.image_asset != blank
+    assign image_url = section.settings.image_asset | asset_url
+  endif
+
+  assign image_url_mobile = ''
+  if section.settings.image_asset_mobile != blank
+    assign image_url_mobile = section.settings.image_asset_mobile | asset_url
+  endif
+
+  assign logo_url = ''
+  if section.settings.logo_asset != blank
+    assign logo_url = section.settings.logo_asset | asset_url
+  endif
+  assign use_card = section.settings.card
+
+  assign split_ratio = section.settings.split_ratio | default: 45
+  assign hero_bg_color = section.settings.hero_bg_color
+  if hero_bg_color == blank
+    assign hero_bg_color = '#f9f5eb'
+  endif
+  assign hero_min_height = section.settings.hero_min_height | default: 32
+  assign image_fit = section.settings.image_fit | default: 'cover'
+  assign image_blend = 'normal'
+  if section.settings.image_blend
+    assign image_blend = 'multiply'
+  endif
+  assign heading_size = section.settings.heading_size | default: 0
+-%}
+
+{%- capture hero_style -%}
+--hero-split: {{ split_ratio }}%; --hero-bg: {{ hero_bg_color }}; --hero-min-h: {{ hero_min_height }}rem; --hero-img-fit: {{ image_fit }}; --hero-img-blend: {{ image_blend }};{% if heading_size != 0 %} --hero-heading-size: {{ heading_size }}px;{% endif %}
+{%- endcapture -%}
+
+<section class="litpet-section litpet-page-hero section-{{ bg }} litpet-page-hero--{{ align }}{% if image_url != blank %} litpet-page-hero--media-{{ media_layout }}{% if media_layout == 'overlay' %} litpet-page-hero--with-image{% endif %}{% endif %}{% if use_card %} litpet-page-hero--card{% endif %}{% if image_url_mobile != blank %} litpet-page-hero--responsive-media{% endif %}" style="{{ hero_style }}" {{ section.shopify_attributes }}>
+  {%- if image_url_mobile != blank -%}
+    <div class="litpet-page-hero__media-mobile" aria-hidden="true">
+      <img src="{{ image_url_mobile }}" loading="eager" width="1200" height="1500" alt="{{ heading | escape }}" class="litpet-page-hero__media-mobile-img">
+    </div>
+  {%- endif -%}
+  {%- if image_url != blank -%}
+    <div class="litpet-page-hero__media" aria-hidden="true">
+      <img src="{{ image_url }}" loading="eager" fetchpriority="high" width="2400" height="900" alt="{{ heading | escape }}" class="litpet-page-hero__img">
+      {%- if media_layout == 'overlay' -%}<span class="litpet-page-hero__tint"></span>{%- endif -%}
+    </div>
+  {%- endif -%}
+  <div class="litpet-container litpet-page-hero__inner">
+    {%- if logo_url != blank -%}
+      <img src="{{ logo_url }}" loading="eager" width="200" height="60" alt="{{ shop.name | escape }}" class="litpet-page-hero__logo">
+    {%- endif -%}
+    {%- if use_card -%}<div class="litpet-page-hero__card">{%- endif -%}
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="litpet-eyebrow">{{ section.settings.eyebrow }}</p>
+    {%- endif -%}
+    <h1 class="litpet-h1 litpet-page-hero__title">
+      {{ heading }}
+      {%- if section.settings.heading_accent != blank -%}
+        <em class="litpet-page-hero__accent">{{ section.settings.heading_accent }}</em>
+      {%- endif -%}
+    </h1>
+    {%- if section.settings.subheading != blank -%}
+      <div class="litpet-page-hero__sub">{{ section.settings.subheading }}</div>
+    {%- endif -%}
+    {%- if section.settings.cta1_label != blank or section.settings.cta2_label != blank -%}
+      <div class="litpet-page-hero__ctas">
+        {%- if section.settings.cta1_label != blank -%}
+          <a href="{{ section.settings.cta1_url | default: '#' }}" class="litpet-btn litpet-btn-primary litpet-btn-pill">{{ section.settings.cta1_label }}</a>
+        {%- endif -%}
+        {%- if section.settings.cta2_label != blank -%}
+          <a href="{{ section.settings.cta2_url | default: '#' }}" class="litpet-btn litpet-btn-outline litpet-btn-pill">{{ section.settings.cta2_label }}</a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if use_card -%}</div>{%- endif -%}
+    {%- if section.settings.footer_line1 != blank or section.settings.footer_line2 != blank -%}
+      <p class="litpet-page-hero__footing">
+        {%- if section.settings.footer_line1 != blank -%}<span>{{ section.settings.footer_line1 }}</span>{%- endif -%}
+        {%- if section.settings.footer_line2 != blank -%}<span>{{ section.settings.footer_line2 }}</span>{%- endif -%}
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-page-hero { position: relative; }
+.litpet-page-hero__inner { position: relative; z-index: 1; max-width: 768px; }
+.litpet-page-hero--center .litpet-page-hero__inner { margin-inline: auto; text-align: center; }
+.litpet-page-hero--center .litpet-page-hero__ctas { justify-content: center; }
+.litpet-page-hero__title { margin: var(--space-3) 0; }
+.litpet-page-hero__accent { font-style: italic; }
+.litpet-page-hero__sub { color: hsl(var(--muted-foreground)); line-height: var(--lh-loose); max-width: 40rem; }
+.litpet-page-hero--center .litpet-page-hero__sub { margin-inline: auto; }
+.litpet-page-hero__sub p { margin: 0 0 var(--space-3); }
+.litpet-page-hero__ctas { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-6); }
+.litpet-page-hero--with-image { color: hsl(var(--foreground)); }
+.litpet-page-hero__media { position: absolute; inset: 0; overflow: hidden; }
+.litpet-page-hero__img { width: 100%; height: 100%; object-fit: cover; }
+.litpet-page-hero__tint { position: absolute; inset: 0; background-color: hsl(var(--background) / 0.6); }
+
+.litpet-page-hero--media-top { padding-top: 0; overflow: hidden; }
+.litpet-page-hero--media-top .litpet-page-hero__media {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  margin-bottom: var(--space-8);
+}
+.litpet-page-hero--media-top .litpet-page-hero__img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+.litpet-page-hero--card { overflow: hidden; }
+.litpet-page-hero--card .litpet-page-hero__inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 78vh;
+  max-width: var(--container-max);
+  text-align: left;
+}
+.litpet-page-hero--card .litpet-page-hero__tint {
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, rgba(0,0,0,0.12), rgba(0,0,0,0) 28%, rgba(0,0,0,0) 58%, rgba(0,0,0,0.28));
+}
+.litpet-page-hero--card .litpet-page-hero__logo {
+  width: 168px;
+  height: auto;
+  display: block;
+  margin-bottom: var(--space-10);
+}
+.litpet-page-hero--card .litpet-page-hero__card {
+  background-color: hsl(var(--card));
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  max-width: 40rem;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.14);
+}
+.litpet-page-hero--card .litpet-page-hero__card .litpet-page-hero__sub { color: hsl(var(--muted-foreground)); }
+.litpet-page-hero--card .litpet-page-hero__footing {
+  margin: auto 0 0;
+  padding-top: var(--space-12);
+  align-self: flex-end;
+  text-align: right;
+  font-family: var(--font-display);
+  color: var(--color-white);
+  font-size: clamp(2.25rem, 7vw, 4.5rem);
+  line-height: 1.04;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+}
+.litpet-page-hero--card .litpet-page-hero__footing span { display: block; }
+
+/* Split layout (Ingredients hero) — editable via settings + CSS variables */
+.litpet-page-hero--media-split { background-color: var(--hero-bg, #f9f5eb); }
+.litpet-page-hero--media-split .litpet-page-hero__media-mobile {
+  display: block;
+  width: 100%;
+  margin-bottom: var(--space-6);
+}
+.litpet-page-hero--media-split .litpet-page-hero__media-mobile-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: top center;
+}
+.litpet-page-hero--media-split .litpet-page-hero__media { display: none; }
+.litpet-page-hero--media-split .litpet-page-hero__title {
+  font-size: var(--hero-heading-size, inherit);
+  line-height: 1.05;
+}
+
+@media (min-width: 1024px) {
+  .litpet-page-hero--media-split {
+    position: relative;
+    min-height: var(--hero-min-h, 32rem);
+    overflow: hidden;
+  }
+  .litpet-page-hero--media-split .litpet-page-hero__media-mobile {
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    margin: 0 !important;
+  }
+  .litpet-page-hero--media-split .litpet-page-hero__media {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--hero-split, 45%);
+    right: 0;
+    width: auto;
+    overflow: hidden;
+    background-color: var(--hero-bg, #f9f5eb);
+  }
+  .litpet-page-hero--media-split .litpet-page-hero__media .litpet-page-hero__img {
+    width: 100%;
+    height: 100%;
+    object-fit: var(--hero-img-fit, cover);
+    object-position: center center;
+    mix-blend-mode: var(--hero-img-blend, multiply);
+  }
+  .litpet-page-hero--media-split .litpet-page-hero__inner {
+    max-width: var(--hero-split, 45%);
+    margin-inline: 0 !important;
+    /* Align the text's left edge to the site's centered content column
+       instead of the viewport edge (fixes wonky alignment on wide screens). */
+    padding-left: max(var(--container-padding), calc((100% - var(--container-max)) / 2));
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--hero-min-h, 32rem);
+  }
+  .litpet-page-hero--media-split .litpet-page-hero__tint { background-color: transparent; }
+}
+
+.litpet-page-hero.section-dark .litpet-page-hero__title,
+.litpet-page-hero.section-dark .litpet-eyebrow { color: var(--color-white); }
+.litpet-page-hero.section-dark .litpet-page-hero__sub { color: hsl(0 0% 100% / 0.82); }
+.litpet-page-hero.section-dark .litpet-btn-primary {
+  background-color: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+  border-color: hsl(var(--accent));
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Page hero",
+  "tag": "section",
+  "class": "section-page-hero",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading (defaults to page title)" },
+    { "type": "text", "id": "heading_accent", "label": "Heading italic accent" },
+    { "type": "richtext", "id": "subheading", "label": "Sub-heading" },
+    {
+      "type": "select", "id": "bg_style", "label": "Background", "default": "warm-gray",
+      "options": [
+        { "value": "warm-gray", "label": "Warm gray" },
+        { "value": "cream",     "label": "Cream" },
+        { "value": "white",     "label": "White" },
+        { "value": "dark",      "label": "Dark brown" }
+      ]
+    },
+    {
+      "type": "select", "id": "align", "label": "Alignment", "default": "center",
+      "options": [
+        { "value": "center", "label": "Centered" },
+        { "value": "left",   "label": "Left" }
+      ]
+    },
+    { "type": "header", "content": "Image" },
+    { "type": "image_picker", "id": "image", "label": "Background / hero image", "info": "Upload here — works for every layout including the split Ingredients layout." },
+    { "type": "text", "id": "image_asset", "label": "OR image — theme asset filename", "info": "Used only if no image is picked above. e.g. ingredients-hero-desktop.webp" },
+    { "type": "text", "id": "image_asset_mobile", "label": "Mobile image — theme asset filename", "info": "Optional. Shown above the copy on mobile in the split layout. e.g. ingredients-hero-mobile.webp" },
+    {
+      "type": "select", "id": "media_layout", "label": "Image layout", "default": "overlay",
+      "info": "Overlay = text on image. Top banner = photo above text. Split = text left, image right (Ingredients style).",
+      "options": [
+        { "value": "overlay", "label": "Overlay (text on image)" },
+        { "value": "top",     "label": "Top banner (photo above text)" },
+        { "value": "split",   "label": "Split (text left, image right)" }
+      ]
+    },
+    { "type": "header", "content": "Split layout options", "info": "Apply when Image layout = Split." },
+    { "type": "color", "id": "hero_bg_color", "label": "Background colour", "default": "#f9f5eb" },
+    { "type": "range", "id": "split_ratio", "min": 30, "max": 65, "step": 1, "unit": "%", "label": "Text column width", "default": 45, "info": "How much horizontal space the text takes. The image fills the rest." },
+    { "type": "range", "id": "hero_min_height", "min": 20, "max": 50, "step": 1, "unit": "rem", "label": "Hero height", "default": 32 },
+    {
+      "type": "select", "id": "image_fit", "label": "Image fit", "default": "cover",
+      "info": "Contain = show whole image (good for illustrations/circles). Cover = fill & crop.",
+      "options": [
+        { "value": "cover",   "label": "Cover (fill & crop)" },
+        { "value": "contain", "label": "Contain (show whole image)" }
+      ]
+    },
+    { "type": "checkbox", "id": "image_blend", "label": "Blend image into background", "default": true, "info": "Multiply blend — hides a white image background so it melts into the hero colour." },
+    { "type": "range", "id": "heading_size", "min": 0, "max": 80, "step": 1, "unit": "px", "label": "Heading size", "default": 0, "info": "0 = theme default. Otherwise sets the heading size for this hero." },
+    { "type": "header", "content": "Extras" },
+    { "type": "text", "id": "logo_asset", "label": "Logo — theme asset filename (optional)", "info": "e.g. litpet-logo-white.png." },
+    { "type": "checkbox", "id": "card", "label": "Wrap text in a cream card", "default": false },
+    { "type": "text", "id": "footer_line1", "label": "Footer display line 1 (optional)" },
+    { "type": "text", "id": "footer_line2", "label": "Footer display line 2 (optional)" },
+    { "type": "text", "id": "cta1_label", "label": "Primary CTA label" },
+    { "type": "url",  "id": "cta1_url",   "label": "Primary CTA link" },
+    { "type": "text", "id": "cta2_label", "label": "Secondary CTA label" },
+    { "type": "url",  "id": "cta2_url",   "label": "Secondary CTA link" }
+  ],
+  "presets": [ { "name": "Page hero" } ],
+  "enabled_on": { "templates": ["page", "blog", "search", "404", "list-collections"] }
+}
+{% endschema %}

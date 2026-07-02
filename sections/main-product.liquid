@@ -1,0 +1,576 @@
+{%- liquid
+  assign product           = product
+  assign current_variant   = product.selected_or_first_available_variant
+  comment
+    Powders are dog-only; pastes (Meaty Mix) are for cats + dogs. Every powder has
+    "powder" in its handle and no paste does, so derive the eyebrow from the handle
+    rather than the editable section setting (which can drift in the theme editor).
+    A litpet.eyebrow metafield still overrides this per product.
+  endcomment
+  assign eyebrow_default   = 'For Cats + Dogs'
+  if product.handle contains 'powder'
+    assign eyebrow_default = 'For Dogs'
+  endif
+  assign eyebrow           = product.metafields.litpet.eyebrow | default: eyebrow_default
+  assign badge             = product.metafields.litpet.badge   | default: section.settings.badge
+  assign reviews_count_text= product.metafields.litpet.reviews_count_text | default: section.settings.reviews_count_text
+
+  comment
+    Description splitting — keep up to 3 paragraphs (matches React behaviour).
+    Liquid's `split: "\n"` on a raw description gives single-newline chunks;
+    we collapse blanks and cap at 3.
+  endcomment
+  assign desc_html = product.description
+-%}
+{%- capture text_newline %}
+{% endcapture -%}
+{%- liquid
+  if desc_html != blank
+    assign desc_text = desc_html | strip_html | strip
+    assign desc_lines = desc_text | split: text_newline
+  else
+    assign desc_lines = ''
+  endif
+-%}
+
+<section class="litpet-pdp-hero" {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-pdp-hero__grid">
+
+    {%- comment -%} ============ GALLERY (LEFT) ============ {%- endcomment -%}
+    <div class="litpet-pdp-gallery" data-litpet-gallery>
+      <div class="litpet-pdp-gallery__main">
+        {%- if badge != blank -%}
+          <span class="litpet-pdp-gallery__badge">{{ badge }}</span>
+        {%- endif -%}
+
+        <button type="button" class="litpet-pdp-gallery__main-btn" aria-label="Open image in fullscreen" data-litpet-gallery-open>
+          {%- if product.featured_image != blank -%}
+            {{ product.featured_image | image_url: width: 1200 | image_tag:
+              loading: 'eager', fetchpriority: 'high',
+              width: 1200, height: 1200,
+              alt: product.title,
+              class: 'litpet-pdp-gallery__main-img',
+              id: 'LitpetPdpMainImg' }}
+          {%- else -%}
+            <span class="litpet-pdp-gallery__placeholder" aria-hidden="true"></span>
+          {%- endif -%}
+          <span class="litpet-pdp-gallery__zoom-hint" aria-hidden="true">
+            {% render 'icon', icon: 'search', size: 16 %}
+          </span>
+        </button>
+      </div>
+
+      {%- if product.media.size > 1 -%}
+        <div class="litpet-pdp-gallery__thumbs scrollbar-hide" role="tablist" aria-label="Product images">
+          {%- for media in product.media -%}
+            <button
+              type="button"
+              class="litpet-pdp-gallery__thumb {% if forloop.first %}is-active{% endif %}"
+              data-litpet-gallery-thumb
+              data-index="{{ forloop.index0 }}"
+              data-full="{{ media | image_url: width: 1200 }}"
+              role="tab"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              aria-label="View image {{ forloop.index }}"
+            >
+              {{ media | image_url: width: 200 | image_tag:
+                loading: 'lazy', width: 100, height: 100,
+                alt: media.alt | default: product.title,
+                class: 'litpet-pdp-gallery__thumb-img' }}
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} ============ BUY BOX (RIGHT) ============ {%- endcomment -%}
+    <div class="litpet-pdp-buy">
+      {%- if eyebrow != blank -%}
+        <span class="litpet-pdp-buy__eyebrow">{{ eyebrow }}</span>
+      {%- endif -%}
+
+      <h1 class="litpet-pdp-buy__title">{{ product.title }}</h1>
+
+      <div class="litpet-pdp-buy__rating">
+        <span class="litpet-pdp-buy__stars" aria-label="Rated 5 out of 5 stars">
+          {%- for s in (1..5) -%}{% render 'icon', icon: 'star', size: 18 %}{%- endfor -%}
+        </span>
+        {%- if reviews_count_text != blank -%}
+          <a href="#reviews" class="litpet-pdp-buy__review-count">{{ reviews_count_text }}</a>
+        {%- endif -%}
+      </div>
+
+      {%- if desc_lines.size > 0 -%}
+        <div class="litpet-pdp-buy__description">
+          {%- assign printed = 0 -%}
+          {%- for line in desc_lines -%}
+            {%- assign trimmed = line | strip -%}
+            {%- if trimmed != blank and printed < 3 -%}
+              <p>{{ trimmed }}</p>
+              {%- assign printed = printed | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- elsif section.settings.description_fallback != blank -%}
+        <div class="litpet-pdp-buy__description">{{ section.settings.description_fallback }}</div>
+      {%- endif -%}
+
+      {%- comment -%} Collapsible active-ingredients list — sourced from the same litpet.ingredients metaobjects as the spotlight; hidden when empty. {%- endcomment -%}
+      {%- assign pdp_ingredients = product.metafields.litpet.ingredients.value -%}
+      {%- if pdp_ingredients.size > 0 -%}
+        <details class="litpet-pdp-buy__accordion" data-litpet-pdp-ingredients>
+          <summary class="litpet-pdp-buy__accordion-summary">
+            <span>{{ section.settings.ingredients_label | default: 'Active ingredients' }}</span>
+            <span class="litpet-pdp-buy__accordion-icon" aria-hidden="true">{% render 'icon', icon: 'plus', size: 16 %}</span>
+          </summary>
+          <ul class="litpet-pdp-buy__accordion-list">
+            {%- for ingredient in pdp_ingredients -%}
+              <li class="litpet-pdp-buy__accordion-item">
+                <span class="litpet-pdp-buy__accordion-name">{{ ingredient.name }}</span>
+                {%- if ingredient.desc != blank -%}
+                  <span class="litpet-pdp-buy__accordion-desc">{{ ingredient.desc }}</span>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </details>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <ul class="litpet-pdp-buy__benefits">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'hero_benefit' -%}
+              <li {{ block.shopify_attributes }}>
+                <span class="litpet-pdp-buy__benefit-icon" aria-hidden="true">
+                  {% render 'icon', icon: block.settings.icon, size: 16 %}
+                </span>
+                <span>{{ block.settings.text }}</span>
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      <div class="litpet-pdp-buy__purchase-head">
+        <span class="litpet-pdp-buy__purchase-label">{{ section.settings.purchase_label | default: 'Purchase Options' }}</span>
+        {%- if section.settings.show_feeding_link and section.settings.feeding_link_label != blank -%}
+          <a href="#feeding" class="litpet-pdp-buy__feeding-link">{{ section.settings.feeding_link_label }}</a>
+        {%- endif -%}
+      </div>
+
+      {% form 'product', product, id: 'LitpetProductForm', class: 'litpet-pdp-buy__form', novalidate: 'novalidate' %}
+        {%- if product.has_only_default_variant -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}">
+        {%- else -%}
+          <fieldset class="litpet-pdp-buy__variants" data-litpet-variant-picker>
+            <legend class="litpet-sr-only">Variants</legend>
+            {%- for option in product.options_with_values -%}
+              <label class="litpet-pdp-buy__option-label">
+                <span>{{ option.name }}</span>
+                <select name="options[{{ option.name | escape }}]" data-litpet-variant-option>
+                  {%- for value in option.values -%}
+                    <option value="{{ value | escape }}" {% if option.selected_value == value %}selected{% endif %}>{{ value }}</option>
+                  {%- endfor -%}
+                </select>
+              </label>
+            {%- endfor -%}
+            <input type="hidden" name="id" value="{{ current_variant.id }}" data-litpet-variant-id>
+          </fieldset>
+        {%- endif -%}
+
+        <div class="litpet-pdp-buy__qty-row">
+          <span class="litpet-pdp-buy__qty-label">{{ section.settings.quantity_label | default: 'Quantity' }}</span>
+          <div class="litpet-qty" role="group" aria-label="Quantity">
+            <button type="button" class="litpet-qty__btn" data-litpet-pdp-qty="decrement" aria-label="Decrease quantity">
+              {% render 'icon', icon: 'minus', size: 14 %}
+            </button>
+            <input
+              type="number"
+              class="litpet-qty__input"
+              name="quantity"
+              value="1"
+              min="1"
+              inputmode="numeric"
+              aria-label="Quantity"
+              data-litpet-pdp-qty-input
+            >
+            <button type="button" class="litpet-qty__btn" data-litpet-pdp-qty="increment" aria-label="Increase quantity">
+              {% render 'icon', icon: 'plus', size: 14 %}
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          name="buy_now"
+          class="litpet-pdp-buy__buy-now"
+          data-litpet-pdp-buy-now
+          {% unless current_variant.available %}disabled{% endunless %}
+        >
+          <span>{{ section.settings.buy_now_label | default: 'Buy Now' }}</span>
+          <span class="litpet-pdp-buy__buy-now-price" data-litpet-pdp-price-display>{{ current_variant.price | money }}</span>
+        </button>
+
+        <button
+          type="submit"
+          name="add"
+          class="litpet-btn litpet-btn-accent litpet-btn-pill litpet-btn-lg litpet-btn-block litpet-pdp-buy__atc"
+          data-litpet-pdp-atc
+          data-unit-price-cents="{{ current_variant.price }}"
+          {% unless current_variant.available %}disabled{% endunless %}
+        >
+          {%- if current_variant.available -%}
+            <span data-litpet-pdp-atc-price>{{ current_variant.price | money }}</span> &middot; {{ section.settings.add_to_cart_label | default: 'Add to Cart' }}
+          {%- else -%}
+            {{ section.settings.sold_out_label | default: 'Sold Out' }}
+          {%- endif -%}
+        </button>
+
+        {%- if current_variant.available -%}
+          {{ form | payment_button }}
+        {%- endif -%}
+      {% endform %}
+
+      {%- comment -%} Variant data for the JS picker {%- endcomment -%}
+      {%- unless product.has_only_default_variant -%}
+        <script type="application/json" data-litpet-product-json>
+          {
+            "variants": [
+              {%- for v in product.variants -%}
+                {
+                  "id": {{ v.id }},
+                  "available": {{ v.available }},
+                  "price": {{ v.price }},
+                  "options": {{ v.options | json }}
+                }{%- unless forloop.last %},{% endunless -%}
+              {%- endfor -%}
+            ]
+          }
+        </script>
+      {%- endunless -%}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-pdp-hero { padding-block: var(--space-6); }
+@media (min-width: 640px) { .litpet-pdp-hero { padding-block: var(--space-8); } }
+@media (min-width: 1024px) { .litpet-pdp-hero { padding-block: var(--space-16); } }
+
+.litpet-pdp-hero__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+}
+/* Prevent grid items from forcing the track wider than the viewport
+   (default min-width:auto on grid children = horizontal overflow on mobile) */
+.litpet-pdp-hero__grid > * { min-width: 0; }
+@media (min-width: 1024px) {
+  .litpet-pdp-hero__grid { grid-template-columns: 1fr 1fr; gap: var(--space-12); }
+}
+
+/* Gallery */
+.litpet-pdp-gallery__main { position: relative; }
+.litpet-pdp-gallery__main-btn {
+  display: block;
+  width: 100%;
+  background: var(--color-white);
+  border: 0;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  cursor: zoom-in;
+  padding: 0;
+  position: relative;
+}
+.litpet-pdp-gallery__main-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  padding: var(--space-4);
+}
+@media (min-width: 640px) { .litpet-pdp-gallery__main-img { padding: var(--space-8); } }
+.litpet-pdp-gallery__placeholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background-color: hsl(var(--card));
+}
+.litpet-pdp-gallery__badge {
+  position: absolute;
+  top: var(--space-3); right: var(--space-3);
+  z-index: 2;
+  background-color: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-size: 10px;
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
+}
+.litpet-pdp-gallery__zoom-hint {
+  position: absolute;
+  bottom: var(--space-3); right: var(--space-3);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(4px);
+  width: 32px; height: 32px;
+  border-radius: var(--radius-pill);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: hsl(var(--foreground));
+}
+
+.litpet-pdp-gallery__thumbs {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  margin-top: var(--space-3);
+  padding-bottom: var(--space-2);
+}
+.litpet-pdp-gallery__thumb {
+  flex-shrink: 0;
+  width: 64px; height: 64px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 2px solid transparent;
+  padding: 0;
+  cursor: pointer;
+  background: var(--color-white);
+}
+.litpet-pdp-gallery__thumb.is-active { border-color: hsl(var(--primary)); }
+.litpet-pdp-gallery__thumb:hover { border-color: hsl(var(--muted-foreground) / 0.4); }
+.litpet-pdp-gallery__thumb-img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 640px) {
+  .litpet-pdp-gallery__thumb { width: 72px; height: 72px; }
+}
+
+/* Buy box */
+.litpet-pdp-buy { display: flex; flex-direction: column; gap: var(--space-5); }
+.litpet-pdp-buy__eyebrow {
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: hsl(var(--primary));
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.litpet-pdp-buy__title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  font-size: 26px;
+  line-height: var(--lh-tight);
+  margin: 0;
+}
+@media (min-width: 640px) { .litpet-pdp-buy__title { font-size: 32px; } }
+@media (min-width: 1024px) { .litpet-pdp-buy__title { font-size: 40px; } }
+
+.litpet-pdp-buy__rating { display: flex; align-items: center; gap: var(--space-2); }
+.litpet-pdp-buy__stars { color: hsl(var(--highlight)); display: inline-flex; gap: 2px; }
+.litpet-pdp-buy__review-count { font-size: var(--fs-small); color: hsl(var(--muted-foreground)); text-decoration: underline; text-underline-offset: 2px; }
+.litpet-pdp-buy__review-count:hover { color: hsl(var(--foreground)); }
+
+.litpet-pdp-buy__description { color: hsl(var(--muted-foreground)); line-height: var(--lh-loose); }
+.litpet-pdp-buy__description p { margin: 0 0 var(--space-3); }
+
+.litpet-pdp-buy__benefits {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: 1fr; gap: var(--space-3);
+}
+@media (min-width: 640px) { .litpet-pdp-buy__benefits { grid-template-columns: 1fr 1fr; } }
+.litpet-pdp-buy__benefits li {
+  display: flex; align-items: flex-start; gap: var(--space-2);
+  font-size: var(--fs-small);
+}
+.litpet-pdp-buy__benefit-icon { color: hsl(var(--primary)); flex-shrink: 0; margin-top: 2px; }
+
+.litpet-pdp-buy__purchase-head { display: flex; align-items: center; gap: var(--space-3); }
+.litpet-pdp-buy__purchase-label {
+  font-size: var(--fs-eyebrow);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.litpet-pdp-buy__feeding-link {
+  font-size: var(--fs-small);
+  color: hsl(var(--primary));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.litpet-pdp-buy__variants {
+  border: 0; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: var(--space-3);
+}
+.litpet-pdp-buy__option-label { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--fs-small); }
+.litpet-pdp-buy__option-label select {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid hsl(var(--border));
+  background-color: var(--color-white);
+}
+
+.litpet-pdp-buy__qty-row { display: flex; align-items: center; gap: var(--space-3); }
+.litpet-pdp-buy__qty-label { font-size: var(--fs-small); font-weight: var(--fw-semibold); }
+
+.litpet-pdp-buy__buy-now {
+  width: 100%;
+  border: 2px solid hsl(var(--primary));
+  background-color: hsl(var(--primary) / 0.06);
+  color: hsl(var(--foreground));
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--font-body);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease);
+}
+.litpet-pdp-buy__buy-now:hover { background-color: hsl(var(--primary) / 0.12); }
+.litpet-pdp-buy__buy-now[disabled] { opacity: 0.5; cursor: not-allowed; }
+.litpet-pdp-buy__buy-now-price { font-weight: var(--fw-bold); }
+
+.litpet-pdp-buy__atc { font-size: 16px; }
+
+.litpet-pdp-buy__form { display: flex; flex-direction: column; gap: var(--space-3); }
+.litpet-pdp-buy__form shopify-payment-terms { margin-top: var(--space-2); }
+
+/* Active-ingredients accordion */
+.litpet-pdp-buy__accordion {
+  border-top: 1px solid hsl(var(--border));
+  border-bottom: 1px solid hsl(var(--border));
+}
+.litpet-pdp-buy__accordion-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  font-family: var(--font-body);
+  font-weight: var(--fw-semibold);
+  color: hsl(var(--foreground));
+}
+.litpet-pdp-buy__accordion-summary::-webkit-details-marker { display: none; }
+.litpet-pdp-buy__accordion-summary:hover { color: hsl(var(--primary)); }
+.litpet-pdp-buy__accordion-icon {
+  display: inline-flex;
+  color: hsl(var(--primary));
+  transition: transform var(--duration-base) var(--ease);
+}
+.litpet-pdp-buy__accordion[open] .litpet-pdp-buy__accordion-icon { transform: rotate(45deg); }
+.litpet-pdp-buy__accordion-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.litpet-pdp-buy__accordion-item { display: flex; flex-direction: column; gap: 2px; }
+.litpet-pdp-buy__accordion-name {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: hsl(var(--foreground));
+}
+.litpet-pdp-buy__accordion-desc {
+  font-size: var(--fs-small);
+  color: hsl(var(--muted-foreground));
+  line-height: var(--lh-snug);
+}
+{%- endstylesheet -%}
+
+<script>
+  (function() {
+  function initVariantImageSwap() {
+  var sizeSelect = document.querySelector('select[name="options[Size]"]');
+  var mainImg = document.getElementById('LitpetPdpMainImg');
+  if (!sizeSelect || !mainImg) return;
+  var imageByOption = {};
+  {% for variant in product.variants %}
+  {% if variant.featured_image %}
+  imageByOption[{{ variant.option1 | json }}] = {
+  src: {{ variant.featured_image | image_url: width: 1024 | json }},
+  srcset: '{{ variant.featured_image | image_url: width: 400 }} 400w, {{ variant.featured_image | image_url: width: 800 }} 800w, {{ variant.featured_image | image_url: width: 1024 }} 1024w',
+  alt: {{ variant.featured_image.alt | default: product.title | json }}
+  };
+  {% endif %}
+  {% endfor %}
+  function swap() {
+  var data = imageByOption[sizeSelect.value];
+  if (!data) return;
+  mainImg.src = data.src;
+  if (mainImg.hasAttribute('srcset')) mainImg.srcset = data.srcset;
+  mainImg.alt = data.alt;
+  }
+  sizeSelect.addEventListener('change', swap);
+  }
+  if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initVariantImageSwap);
+  } else {
+  initVariantImageSwap();
+  }
+  })();
+  </script>
+
+{% schema %}
+{
+  "name": "Product hero",
+  "tag": "section",
+  "class": "section-main-product",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow (default)", "default": "For Cats + Dogs" },
+    { "type": "text", "id": "badge", "label": "Image corner badge (default)", "default": "Best Seller" },
+    { "type": "text", "id": "reviews_count_text", "label": "Review count text (default)", "default": "168 Reviews" },
+    { "type": "header", "content": "Description fallback" },
+    {
+      "type": "richtext",
+      "id": "description_fallback",
+      "label": "Shown when the product has no description",
+      "default": "<p>Daily wellness, made simple. A vet-formulated blend designed to support your pet's everyday health.</p><p>100% natural ingredients. Easy to serve. Loved by cats and dogs across the UK.</p>"
+    },
+    { "type": "header", "content": "Buy box labels" },
+    { "type": "text", "id": "purchase_label", "label": "Purchase options label", "default": "Purchase Options" },
+    { "type": "checkbox", "id": "show_feeding_link", "label": "Show feeding-guide link", "default": true },
+    { "type": "text", "id": "feeding_link_label", "label": "Feeding-guide link text", "default": "Feeding Guide →" },
+    { "type": "text", "id": "quantity_label", "label": "Quantity label", "default": "Quantity" },
+    { "type": "text", "id": "buy_now_label", "label": "Buy Now button", "default": "Buy Now" },
+    { "type": "text", "id": "add_to_cart_label", "label": "Add to Cart button", "default": "Add to Cart" },
+    { "type": "text", "id": "sold_out_label", "label": "Sold-out label", "default": "Sold Out" },
+    { "type": "header", "content": "Active ingredients" },
+    { "type": "text", "id": "ingredients_label", "label": "Active-ingredients toggle label", "default": "Active ingredients" }
+  ],
+  "blocks": [
+    {
+      "type": "hero_benefit",
+      "name": "Hero benefit",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "check",
+          "options": [
+            { "value": "check",       "label": "Check" },
+            { "value": "star",        "label": "Star" },
+            { "value": "paw",         "label": "Paw" },
+            { "value": "arrow-right", "label": "Arrow" }
+          ]
+        },
+        { "type": "text", "id": "text", "label": "Benefit text" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product hero",
+      "blocks": [
+        { "type": "hero_benefit", "settings": { "icon": "check", "text": "Vet-formulated for daily wellness" } },
+        { "type": "hero_benefit", "settings": { "icon": "star",  "text": "Supports natural energy and vitality" } },
+        { "type": "hero_benefit", "settings": { "icon": "paw",   "text": "100% natural, premium ingredients" } },
+        { "type": "hero_benefit", "settings": { "icon": "check", "text": "Gentle on digestion, easy to serve" } }
+      ]
+    }
+  ],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

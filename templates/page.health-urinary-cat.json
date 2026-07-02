@@ -1,0 +1,75 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "health-need",
+      "blocks": {
+        "hero": {
+          "type": "hero",
+          "settings": {
+            "back_text": "Back to shop",
+            "back_url": "/collections/all",
+            "icon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z'/></svg>",
+            "title": "Urinary & Wellness for cats",
+            "subtitle": "Supporting a healthy bladder and happy litter habits",
+            "body": "<p>Urinary issues are one of the most common reasons cats visit the vet. Stress, low water intake and crystals can all affect the bladder — and changes in litter-tray behaviour are often the first sign something's not quite right.</p><p>Our cranberry-rich paste supports a healthy bladder lining and normal urine flow with D-mannose and hyaluronate — a gentle daily way to look after your cat's urinary comfort.</p>",
+            "btn1_text": "Shop Products",
+            "btn1_url": "#products",
+            "btn2_text": "",
+            "btn2_url": ""
+          }
+        },
+        "signs": {
+          "type": "signs",
+          "settings": {
+            "heading": "Signs to Watch For in cats",
+            "items": "Straining or crying in the litter tray\nUrinating outside the litter box\nFrequent trips with little result\nBlood-tinged or cloudy urine\nExcessive licking of the genital area"
+          }
+        },
+        "products": {
+          "type": "products",
+          "settings": {
+            "heading": "Recommended Products",
+            "subhead": "Vet-formulated supplements specifically chosen to support urinary & wellness in cats.",
+            "product_1": "urinary-guard-meaty-mix",
+            "badge_1": "Best for Urinary",
+            "blurb_1": "Cranberry-rich paste supporting daily urinary tract health.",
+            "product_2": "",
+            "badge_2": "",
+            "blurb_2": ""
+          }
+        },
+        "why": {
+          "type": "why",
+          "settings": {
+            "heading": "Why Choose LitPet?",
+            "t1": "Vet-Formulated",
+            "d1": "Formulated to support your cat's wellbeing with veterinary-grade ingredients.",
+            "t2": "Natural Ingredients",
+            "d2": "Evidence-based botanicals and nutrients — no fillers, no nasties.",
+            "t3": "Fast Delivery",
+            "d3": "Free UK shipping on orders over £30. Delivered to your door in 2–3 days."
+          }
+        }
+      },
+      "block_order": [
+        "hero",
+        "signs",
+        "products",
+        "why"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

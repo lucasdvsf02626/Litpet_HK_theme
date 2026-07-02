@@ -1,0 +1,190 @@
+/* ============================================================
+   The Hall of A Hundred Herbs — page styles
+   Loaded by the hall-* sections. Relies on theme tokens in base.css
+   (--foreground, --background, --primary, spacing, radius, etc.).
+   ============================================================ */
+
+@font-face {
+  font-family: "Bellerose";
+  src: url("hall-bellerose.ttf") format("truetype");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Tox Typewriter";
+  src: url("hall-tox-typewriter.ttf") format("truetype");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+
+:root {
+  --hall-display: "Bellerose", var(--font-display);
+  --hall-mono: "Tox Typewriter", "Courier New", ui-monospace, monospace;
+  --hall-brown: hsl(var(--foreground));  /* brand dark-brown #623728 — matches Latin-name colour */
+  --hall-brown-light: #9a7b5f;  /* TODO confirm brand lighter-brown hex */
+}
+
+.hall-section { padding-block: clamp(40px, 6vw, 88px); }
+.hall-narrow { max-width: var(--content-max); margin-inline: auto; }
+
+/* ---------- Hero ---------- */
+.hall-hero { position: relative; background: hsl(var(--background)); min-height: clamp(360px, 50vw, 720px); }
+.hall-hero__media { position: absolute; inset: 0; z-index: 0; }
+.hall-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: right center; display: block; }
+.hall-hero__overlay {
+  position: relative; z-index: 1; min-height: inherit;
+  display: flex; align-items: center; padding-block: var(--space-12);
+  background: linear-gradient(90deg, hsl(var(--background)) 0%, hsl(var(--background) / 0.65) 36%, hsl(var(--background) / 0) 66%);
+}
+.hall-hero__content { max-width: 36rem; }
+.hall-hero__title {
+  font-family: var(--hall-display); font-weight: 400;
+  color: hsl(var(--foreground));
+  font-size: clamp(38px, 7vw, 86px); line-height: 1.03; letter-spacing: 0.01em; margin: 0;
+}
+.hall-hero__tagline {
+  font-family: var(--font-display); color: hsl(var(--foreground));
+  font-size: clamp(13px, 1.8vw, 19px); letter-spacing: 0.06em; margin: var(--space-5) 0 0;
+}
+
+/* ---------- Intro ---------- */
+.hall-intro { background: hsl(var(--background)); text-align: center; }
+.hall-intro__logo { display: block; width: auto; max-height: 92px; margin: 0 auto var(--space-8); }
+.hall-intro__text {
+  max-width: 56rem; margin: 0 auto;
+  font-family: var(--font-display); font-weight: var(--fw-bold); color: hsl(var(--foreground));
+  font-size: clamp(16px, 2.1vw, 23px); line-height: 1.75; letter-spacing: 0.01em;
+}
+.hall-intro__inline {
+  display: inline-block; height: 1.7em; width: auto; vertical-align: middle;
+  border-radius: 6px; margin: 0 0.3em; transform: translateY(-0.08em);
+}
+
+/* ---------- Full-bleed image ---------- */
+.hall-image { background: hsl(var(--background)); }
+.hall-image img { display: block; width: 100%; height: auto; }
+.hall-image--rounded .hall-image__inner { max-width: var(--container-max); margin-inline: auto; padding-inline: var(--container-padding); }
+.hall-image--rounded img { border-radius: var(--radius-xl); }
+
+/* ---------- Ingredient banner ---------- */
+.hall-ingbanner { background: hsl(var(--background)); }
+.hall-ingbanner__grid {
+  display: grid; grid-template-columns: 1fr; gap: var(--space-10); align-items: center;
+}
+.hall-ingbanner__art { display: block; width: 100%; height: auto; }
+.hall-ingbanner__copy { columns: 1; font-family: var(--font-display); color: hsl(var(--muted-foreground)); line-height: 1.7; }
+.hall-ingbanner__copy p { margin: 0 0 var(--space-4); break-inside: avoid; }
+@media (min-width: 768px) { .hall-ingbanner__copy { columns: 2; column-gap: var(--space-10); } }
+@media (min-width: 1024px) {
+  .hall-ingbanner__grid { grid-template-columns: 0.85fr 1.15fr; gap: var(--space-12); }
+}
+
+/* ---------- Our Commitment ---------- */
+.hall-commit { background: hsl(var(--background)); }
+.hall-commit__head { text-align: left; margin-bottom: var(--space-10); }
+.hall-commit__title {
+  font-family: var(--hall-display); font-weight: 400; color: hsl(var(--foreground));
+  font-size: clamp(30px, 4.5vw, 52px); line-height: 1.05; margin: 0;
+}
+.hall-commit__sub { font-family: var(--font-display); color: hsl(var(--foreground)); font-size: clamp(15px, 2vw, 20px); margin: var(--space-3) 0 0; }
+.hall-commit__row {
+  display: grid; grid-template-columns: 1fr; gap: var(--space-8); align-items: center;
+  padding-block: clamp(24px, 4vw, 56px);
+}
+.hall-commit__copy-title { font-family: var(--font-display); font-weight: var(--fw-bold); color: hsl(var(--foreground)); font-size: clamp(19px, 2.4vw, 26px); line-height: 1.25; margin: 0 0 var(--space-2); }
+.hall-commit__copy-sub { font-family: var(--font-display); font-weight: var(--fw-semibold); color: hsl(var(--primary)); font-size: var(--fs-h4); margin: 0 0 var(--space-4); }
+.hall-commit__body { font-family: var(--font-display); color: hsl(var(--muted-foreground)); line-height: 1.7; }
+.hall-commit__body p { margin: 0 0 var(--space-3); }
+.hall-commit__concl { font-family: var(--font-display); font-weight: var(--fw-semibold); color: hsl(var(--foreground)); font-size: var(--fs-h4); line-height: 1.4; margin: var(--space-4) 0 0; }
+@media (min-width: 1024px) {
+  .hall-commit__row { grid-template-columns: 1fr 1fr; gap: var(--space-12); }
+  .hall-commit__row--img-left .hall-commit__media { order: -1; }
+}
+
+/* ---------- Slider (image sliding effect) ---------- */
+.hall-slider { position: relative; }
+.hall-slider__track {
+  display: flex; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory;
+  scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  border-radius: var(--radius-xl);
+}
+.hall-slider__track::-webkit-scrollbar { display: none; }
+.hall-slider__slide { flex: 0 0 100%; scroll-snap-align: center; }
+.hall-slider__slide img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-xl); background: hsl(var(--card)); }
+.hall-slider__dots { display: flex; justify-content: center; gap: var(--space-2); margin-top: var(--space-4); }
+.hall-slider__dot {
+  width: 8px; height: 8px; border-radius: 999px; border: 0; padding: 0; cursor: pointer;
+  background: hsl(var(--border)); transition: background 0.2s, transform 0.2s;
+}
+.hall-slider__dot[aria-current="true"] { background: hsl(var(--primary)); transform: scale(1.25); }
+
+/* ---------- Core Ingredients ---------- */
+.hall-core { background: hsl(var(--background)); }
+.hall-core__title { font-family: var(--hall-display); font-weight: 400; color: hsl(var(--foreground)); font-size: clamp(30px, 4.5vw, 52px); line-height: 1.05; margin: 0; }
+.hall-core__sub { font-family: var(--font-display); color: hsl(var(--muted-foreground)); font-size: clamp(14px, 1.8vw, 18px); margin: var(--space-3) 0 0; }
+.hall-core__grid { display: grid; grid-template-columns: 1fr; gap: var(--space-12); margin-top: var(--space-12); }
+@media (min-width: 900px) { .hall-core__grid { grid-template-columns: 1fr 1fr; gap: var(--space-16) var(--space-12); } }
+/* Mobile only: show Card 04 (Turmeric) after Card 03 (Astragalus) in the single-column stack.
+   Desktop two-column placement is unchanged. */
+@media (max-width: 899px) { .hall-core__grid > .hall-card[data-card-num="04"] { order: 1; } }
+
+.hall-card { border-top: 1px solid hsl(var(--border)); padding-top: var(--space-6); }
+.hall-card__head { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: start; }
+.hall-card--feature { grid-column: 1 / -1; }
+@media (min-width: 900px) {
+  .hall-card--feature .hall-card__head { grid-template-columns: minmax(280px, 36%) 1fr; gap: var(--space-10); }
+  .hall-card--feature .hall-card__name { font-size: clamp(22px, 2.6vw, 30px); }
+  .hall-card--feature .hall-card__titleimg { max-height: 60px; }
+}
+.hall-card__illus { width: 100%; height: auto; border-radius: var(--radius-md); }
+.hall-card__num { font-family: var(--hall-mono); font-size: var(--fs-small); color: hsl(var(--primary)); letter-spacing: 0.1em; margin: 0 0 var(--space-1); }
+.hall-card__titleimg { display: block; width: 100%; height: auto; margin: 0 0 var(--space-4); }
+.hall-card__name { font-family: var(--font-display); font-weight: var(--fw-bold); color: hsl(var(--foreground)); font-size: var(--fs-h4); margin: 0 0 var(--space-1); }
+.hall-card__latin { font-family: var(--hall-mono); font-style: italic; color: hsl(var(--muted-foreground)); font-size: var(--fs-small); margin: 0 0 var(--space-3); }
+.hall-card__meta { font-family: var(--font-display); color: hsl(var(--muted-foreground)); font-size: var(--fs-small); line-height: 1.6; }
+.hall-card__meta h4 { font-family: var(--font-display); font-weight: var(--fw-bold); color: hsl(var(--foreground)); font-size: var(--fs-small); letter-spacing: 0.04em; margin: var(--space-3) 0 var(--space-1); }
+.hall-card__meta p { margin: 0 0 var(--space-2); }
+
+.hall-card__block { margin-top: var(--space-6); }
+.hall-card__h { font-family: var(--font-display); font-weight: 400; color: var(--hall-brown); font-size: clamp(22px, 2.6vw, 30px); line-height: 1.1; letter-spacing: 0.01em; margin: 0 0 var(--space-4); }
+.hall-card__body { font-family: var(--font-display); color: hsl(var(--muted-foreground)); font-size: var(--fs-small); line-height: 1.7; }
+.hall-card__body p { margin: 0 0 var(--space-2); }
+.hall-card__body ol { margin: 0; padding-left: 1.4em; }
+.hall-card__body li { margin: 0 0 var(--space-2); padding-left: 0.15em; }
+.hall-card__body li::marker { color: hsl(var(--primary)); }
+
+.hall-card__compounds { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+@media (min-width: 480px) { .hall-card__compounds { grid-template-columns: repeat(3, 1fr); } }
+.hall-card__compound { text-align: left; }
+.hall-card__compound img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; background: hsl(var(--card)); border-radius: var(--radius-sm); margin-top: var(--space-2); }
+.hall-card__compound span { display: block; font-family: var(--font-display); font-size: 11px; color: hsl(var(--muted-foreground)); }
+
+.hall-card__products { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+.hall-card__product { display: block; width: calc(33.333% - var(--space-3)); min-width: 84px; text-decoration: none; color: hsl(var(--foreground)); }
+.hall-card__product img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; background: hsl(var(--card)); border-radius: var(--radius-md); transition: transform 0.2s; }
+.hall-card__product:hover img { transform: translateY(-3px); }
+.hall-card__product span { display: block; font-family: var(--font-display); font-size: 11px; line-height: 1.3; margin-top: var(--space-1); text-align: center; }
+.hall-card__product-num { display: block; font-family: var(--font-display); font-size: 11px; color: hsl(var(--muted-foreground)); margin: 0 0 var(--space-1); text-align: center; }
+
+/* ---------- Ingredient card — bordered name box (Part 1) ---------- */
+.hall-card__namebox { border: 1px solid var(--hall-brown); border-radius: var(--radius-sm); margin: 0 0 var(--space-4); background: transparent; overflow: hidden; }
+.hall-card__namebox-row { display: flex; align-items: stretch; }
+.hall-card__namebox-num { display: flex; align-items: center; font-family: var(--hall-mono); color: var(--hall-brown); font-size: clamp(20px, 2.4vw, 26px); line-height: 1; letter-spacing: 0.04em; white-space: nowrap; padding: var(--space-3) var(--space-4); border-right: 1px solid var(--hall-brown); }
+.hall-card__namebox-botanical { flex: 1; display: flex; flex-direction: column; justify-content: center; font-family: var(--hall-mono); font-style: normal; color: hsl(var(--foreground)); font-size: var(--fs-small); line-height: 1.25; text-align: center; padding: var(--space-3) var(--space-4); }
+.hall-card__namebox-rule { border: 0; border-top: 1px solid var(--hall-brown); opacity: 0.5; margin: 0; }
+.hall-card__namebox-family { font-family: var(--hall-mono); color: hsl(var(--muted-foreground)); font-size: var(--fs-small); text-align: center; letter-spacing: 0.08em; padding: var(--space-2) var(--space-4); }
+
+/* ---------- Part separators ---------- */
+.hall-card__rule { border: 0; border-top: 1px solid var(--hall-brown); width: clamp(80px, 22%, 160px); margin: var(--space-6) 0; opacity: 0.7; }
+
+/* ---------- Representative compound formula ---------- */
+.hall-card__compound .hall-card__formula { display: block; font-family: var(--font-display); font-size: 11px; color: var(--hall-brown-light); margin-top: 1px; }
+.hall-card__formula sub, .hall-card__formula sup { font-size: 0.75em; }
+
+/* ---------- Mobile reveal fix ---------- */
+/* The tall single-column Core Ingredients and Commitment sections never reach the
+   scroll-reveal IntersectionObserver's 15% threshold on a narrow viewport, so they
+   would stay stuck at opacity:0. Force them visible below the 2-column breakpoint;
+   the desktop fade-up is unaffected. */
+@media (max-width: 899px) {
+  .hall-core[data-reveal],
+  .hall-commit[data-reveal] { opacity: 1; transform: none; }
+}

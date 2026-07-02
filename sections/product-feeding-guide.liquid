@@ -1,0 +1,151 @@
+{%- liquid
+  assign product = product
+  assign override = product.metafields.litpet.feeding_guide.value
+  assign guide_type = product.metafields.litpet.feeding_guide_type.value | default: section.settings.default_type
+  assign heading = section.settings.heading
+
+  if guide_type == 'meaty_mix'
+    assign intro = section.settings.meaty_intro
+    assign row_w = section.settings.meaty_header_weight
+    assign row_s = section.settings.meaty_header_serving
+    assign row_y = section.settings.meaty_header_supply
+    assign rows_str = section.settings.meaty_rows
+  else
+    assign intro = section.settings.powder_intro
+    assign row_w = section.settings.powder_header_weight
+    assign row_s = section.settings.powder_header_serving
+    assign row_y = section.settings.powder_header_supply
+    assign rows_str = section.settings.powder_rows
+  endif
+
+  if override.intro != blank
+    assign intro = override.intro
+    assign row_w = override.headers.weight
+    assign row_s = override.headers.serving
+    assign row_y = override.headers.supply
+  endif
+-%}
+
+<section class="litpet-section litpet-pdp-feeding" id="feeding" {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-pdp-feeding__inner">
+    <h2 class="litpet-h2 litpet-center">{{ heading }}</h2>
+    {%- if intro != blank -%}
+      <p class="litpet-small litpet-muted litpet-center litpet-pdp-feeding__intro">{{ intro }}</p>
+    {%- endif -%}
+
+    <div class="litpet-pdp-feeding__table-wrap">
+      <table class="litpet-pdp-feeding__table">
+        <thead>
+          <tr>
+            <th scope="col">{{ row_w }}</th>
+            <th scope="col">{{ row_s }}</th>
+            <th scope="col" class="litpet-pdp-feeding__hide-mobile">{{ row_y }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {%- if override.rows.size > 0 -%}
+            {%- for row in override.rows -%}
+              <tr>
+                <td>{{ row.weight }}</td>
+                <td>{{ row.serving }}</td>
+                <td class="litpet-pdp-feeding__hide-mobile">{{ row.supply }}</td>
+              </tr>
+            {%- endfor -%}
+          {%- else -%}
+            {%- assign rows_arr = rows_str | split: ';' -%}
+            {%- for row_str in rows_arr -%}
+              {%- assign trimmed = row_str | strip -%}
+              {%- if trimmed != blank -%}
+                {%- assign cols = trimmed | split: '|' -%}
+                <tr>
+                  <td>{{ cols[0] | strip }}</td>
+                  <td>{{ cols[1] | strip }}</td>
+                  <td class="litpet-pdp-feeding__hide-mobile">{{ cols[2] | strip }}</td>
+                </tr>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-pdp-feeding__inner { max-width: 768px; margin-inline: auto; }
+.litpet-pdp-feeding__intro {
+  max-width: 600px;
+  margin: var(--space-3) auto var(--space-6);
+  line-height: var(--lh-loose);
+}
+.litpet-pdp-feeding__table-wrap {
+  border-radius: var(--radius-lg);
+  border: 1px solid hsl(var(--border));
+  overflow: hidden;
+}
+.litpet-pdp-feeding__table {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 12px;
+  border-collapse: collapse;
+}
+@media (min-width: 640px) { .litpet-pdp-feeding__table { font-size: 14px; } }
+.litpet-pdp-feeding__table th,
+.litpet-pdp-feeding__table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+}
+.litpet-pdp-feeding__table thead {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.litpet-pdp-feeding__table tbody tr:nth-child(odd) { background-color: hsl(var(--card)); }
+.litpet-pdp-feeding__table tbody tr:nth-child(even){ background-color: hsl(var(--background)); }
+@media (max-width: 767px) {
+  .litpet-pdp-feeding__hide-mobile { display: none; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Product feeding guide",
+  "tag": "section",
+  "class": "section-product-feeding-guide",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Feeding Guide" },
+    {
+      "type": "select",
+      "id": "default_type",
+      "label": "Default guide type",
+      "default": "powder",
+      "options": [
+        { "value": "powder",    "label": "Powder" },
+        { "value": "meaty_mix", "label": "Meaty Mix paste" }
+      ]
+    },
+    { "type": "header", "content": "Powder preset" },
+    { "type": "textarea", "id": "powder_intro", "label": "Intro", "default": "Direction for Use: One 1g Scoop per 5kg of body weight. Sprinkle onto main food. 200g tub — number of servings will vary depending on your dog's weight." },
+    { "type": "text", "id": "powder_header_weight",  "label": "Header 1", "default": "Body Weight" },
+    { "type": "text", "id": "powder_header_serving", "label": "Header 2", "default": "Daily Serving" },
+    { "type": "text", "id": "powder_header_supply",  "label": "Header 3 (hidden on mobile)", "default": "Approx. Supply (200g tub)" },
+    {
+      "type": "textarea",
+      "id": "powder_rows",
+      "label": "Powder rows (weight|serving|supply; one row per line, separated by ;)",
+      "default": "5kg|1 scoop (1g)|200 days;10kg|2 scoops (2g)|100 days;15kg|3 scoops (3g)|66 days;20kg|4 scoops (4g)|50 days;25kg|5 scoops (5g)|40 days;30kg|6 scoops (6g)|33 days;35kg|7 scoops (7g)|28 days;40kg|8 scoops (8g)|25 days"
+    },
+    { "type": "header", "content": "Meaty Mix preset" },
+    { "type": "textarea", "id": "meaty_intro", "label": "Intro", "default": "Net weight: 150g (10 × 15g sachets). Squeeze a sachet of Meaty Mix paste directly onto your pet's food, or let them lick it off the spoon. Highly palatable — no mixing required. Or as advised by your veterinary surgeon." },
+    { "type": "text", "id": "meaty_header_weight",  "label": "Header 1", "default": "Body Weight" },
+    { "type": "text", "id": "meaty_header_serving", "label": "Header 2", "default": "Daily Serving" },
+    { "type": "text", "id": "meaty_header_supply",  "label": "Header 3", "default": "Approx. Supply (10 × 15g pack)" },
+    {
+      "type": "textarea",
+      "id": "meaty_rows",
+      "label": "Meaty Mix rows",
+      "default": "Up to 4kg|1 stick per day|10 days;Over 4kg|2 sticks per day|5 days"
+    }
+  ],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

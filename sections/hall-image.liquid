@@ -1,0 +1,33 @@
+{%- liquid
+  assign img_url = ''
+  if section.settings.image != blank
+    assign img_url = section.settings.image | image_url: width: 2400
+  elsif section.settings.image_asset != blank
+    assign img_url = section.settings.image_asset | asset_url
+  endif
+-%}
+{{ 'hall-of-herbs.css' | asset_url | stylesheet_tag }}
+<section class="hall-image{% if section.settings.rounded %} hall-image--rounded{% endif %}" data-reveal {{ section.shopify_attributes }}>
+  {%- if section.settings.rounded -%}
+    <div class="hall-image__inner">
+      {%- if img_url != blank -%}<img src="{{ img_url }}" alt="{{ section.settings.alt | escape }}" loading="lazy">{%- endif -%}
+    </div>
+  {%- else -%}
+    {%- if img_url != blank -%}<img src="{{ img_url }}" alt="{{ section.settings.alt | escape }}" loading="lazy">{%- endif -%}
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Hall image",
+  "tag": "section",
+  "class": "section-hall-image",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "text", "id": "image_asset", "label": "OR image — theme asset filename", "info": "e.g. hall-still-1.jpg" },
+    { "type": "text", "id": "alt", "label": "Alt text" },
+    { "type": "checkbox", "id": "rounded", "label": "Contain & round corners", "info": "Off = full-bleed edge-to-edge. On = centred within page width with rounded corners.", "default": false }
+  ],
+  "presets": [ { "name": "Hall image" } ]
+}
+{% endschema %}

@@ -1,0 +1,115 @@
+{%- liquid
+  assign heading_prefix = section.settings.heading_prefix
+  assign heading_accent = section.settings.heading_accent
+-%}
+
+<section class="litpet-section section-cream litpet-pdp-pillars" {{ section.shopify_attributes }}>
+  <div class="litpet-container litpet-center">
+    {%- if heading_prefix != blank or heading_accent != blank -%}
+      <h2 class="litpet-h2 litpet-pdp-pillars__heading">
+        {{ heading_prefix }}<em class="litpet-pdp-pillars__heading-accent">{{ heading_accent }}</em>
+      </h2>
+    {%- endif -%}
+
+    <ul class="litpet-pdp-pillars__grid">
+      {%- for block in section.blocks -%}
+        <li {{ block.shopify_attributes }}>
+          <span class="litpet-pdp-pillars__circle" aria-hidden="true">
+            {% render 'icon', icon: block.settings.icon, size: 22 %}
+          </span>
+          <h3 class="litpet-pdp-pillars__title">{{ block.settings.title }}</h3>
+          {%- if block.settings.description != blank -%}
+            <p class="litpet-pdp-pillars__desc">{{ block.settings.description }}</p>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.litpet-pdp-pillars__heading { margin: 0 0 var(--space-8); }
+.litpet-pdp-pillars__heading-accent { font-style: italic; }
+.litpet-pdp-pillars__grid {
+  list-style: none; margin: 0 auto; padding: 0;
+  max-width: 56rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-6);
+}
+@media (min-width: 768px) { .litpet-pdp-pillars__grid { grid-template-columns: repeat(4, 1fr); gap: var(--space-8); } }
+.litpet-pdp-pillars__grid li {
+  display: flex; flex-direction: column; align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.litpet-pdp-pillars__circle {
+  width: 48px; height: 48px;
+  border-radius: var(--radius-pill);
+  background-color: hsl(var(--warm-gray-bg));
+  display: inline-flex; align-items: center; justify-content: center;
+  color: hsl(var(--primary));
+}
+@media (min-width: 640px) { .litpet-pdp-pillars__circle { width: 64px; height: 64px; } }
+.litpet-pdp-pillars__title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  margin: 0;
+}
+@media (min-width: 640px) { .litpet-pdp-pillars__title { font-size: 18px; } }
+.litpet-pdp-pillars__desc {
+  font-size: 11px;
+  color: hsl(var(--muted-foreground));
+  line-height: var(--lh-loose);
+  margin: 0;
+}
+@media (min-width: 640px) { .litpet-pdp-pillars__desc { font-size: 13px; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Product brand pillars",
+  "tag": "section",
+  "class": "section-product-pillars",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "text", "id": "heading_prefix", "label": "Heading — plain", "default": "Why Choose " },
+    { "type": "text", "id": "heading_accent", "label": "Heading — italic accent", "default": "LitPet?" }
+  ],
+  "blocks": [
+    {
+      "type": "pillar",
+      "name": "Pillar",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "check",
+          "options": [
+            { "value": "check", "label": "Check" },
+            { "value": "star",  "label": "Star" },
+            { "value": "paw",   "label": "Paw" }
+          ]
+        },
+        { "type": "text",     "id": "title",       "label": "Title" },
+        { "type": "textarea", "id": "description", "label": "Description" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product brand pillars",
+      "blocks": [
+        { "type": "pillar", "settings": { "icon": "star",  "title": "Money Back Guarantee", "description": "See a difference in your pet or get your money back." } },
+        { "type": "pillar", "settings": { "icon": "check", "title": "Made in the UK",        "description": "Proudly created with the highest quality and standards." } },
+        { "type": "pillar", "settings": { "icon": "paw",   "title": "Developed by Vets",     "description": "Developed and backed by Oxford and Cambridge research." } },
+        { "type": "pillar", "settings": { "icon": "paw",   "title": "Pets Love It",          "description": "Easy to serve with a taste that easily mixes into their food." } }
+      ]
+    }
+  ],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

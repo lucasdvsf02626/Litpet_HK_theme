@@ -1,0 +1,48 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "collection-hero": {
+      "type": "collection-hero",
+      "settings": {
+        "eyebrow_default": "Featured Collection",
+        "fallback_desc":   "Vet-formulated pastes your pets will actually want to eat.",
+        "show_image":      false
+      }
+    },
+
+    "collection-grid": {
+      "type": "collection-grid",
+      "settings": {
+        "products_per_page": 24,
+        "show_count":        false,
+        "show_sort":         false,
+        "show_pet_toggle":   false
+      }
+    },
+
+    "collection-trust-block": {
+      "type": "collection-trust-block",
+      "blocks": {
+        "t1": { "type": "tile", "settings": { "icon": "check", "title": "Vet-Formulated",      "body": "Developed with veterinary professionals using trusted, evidence-based ingredients." } },
+        "t2": { "type": "tile", "settings": { "icon": "star",  "title": "Natural Ingredients", "body": "No fillers, no nasties — just potent botanicals and bioactives in a tasty format." } },
+        "t3": { "type": "tile", "settings": { "icon": "paw",   "title": "Fast Delivery",       "body": "Free UK shipping on orders over £30. Delivered in 2–3 working days." } }
+      },
+      "block_order": ["t1", "t2", "t3"],
+      "settings": { "heading": "Why Choose LitPet?" }
+    },
+
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {}
+    }
+  },
+  "order": ["collection-hero", "collection-grid", "collection-trust-block", "newsletter"]
+}

@@ -1,0 +1,349 @@
+{%- liquid
+  assign shop_menu     = linklists[section.settings.shop_menu]
+  assign about_menu    = linklists[section.settings.about_menu]
+  assign support_menu  = linklists[section.settings.support_menu]
+  assign legal_menu    = linklists[section.settings.legal_menu]
+
+  assign brand_name    = settings.brand_name        | default: 'LitPet'
+  assign brand_tagline = settings.brand_tagline     | default: section.settings.tagline
+
+  assign copyright_template = settings.footer_copyright | default: '© {year} LitPet — All rights reserved'
+  assign current_year       = 'now' | date: '%Y'
+  assign copyright          = copyright_template | replace: '{year}', current_year
+
+  assign ig_url       = settings.social_instagram
+  assign tt_url       = settings.social_tiktok
+  assign li_url       = settings.social_linkedin
+  assign fb_url       = settings.social_facebook
+  assign yt_url       = settings.social_youtube
+
+  assign show_pif     = section.settings.show_pif
+  assign pif_image    = section.settings.pif_badge   | default: settings.footer_pif_badge
+  assign show_certs   = section.settings.show_certs
+  assign show_payment = section.settings.show_payment
+-%}
+
+<footer class="litpet-footer" role="contentinfo" {{ section.shopify_attributes }}>
+  <div class="litpet-container">
+    <div class="litpet-footer__grid">
+
+      {%- comment -%} Column 1 — brand + tagline + socials + PIF {%- endcomment -%}
+      <div class="litpet-footer__brand">
+        {%- if settings.brand_logo != blank -%}
+          {{ settings.brand_logo | image_url: width: 200 | image_tag:
+            loading: 'lazy', width: 100, alt: brand_name, class: 'litpet-footer__logo' }}
+        {%- else -%}
+          <p class="litpet-footer__brand-name">{{ brand_name }}</p>
+        {%- endif -%}
+
+        {%- if brand_tagline != blank -%}
+          <p class="litpet-footer__tagline">{{ brand_tagline }}</p>
+        {%- endif -%}
+
+        {%- if ig_url != blank or tt_url != blank or li_url != blank or fb_url != blank or yt_url != blank -%}
+          <ul class="litpet-footer__socials" aria-label="Social media">
+            {%- if ig_url != blank -%}
+              <li><a class="litpet-footer__social" href="{{ ig_url }}" rel="noopener" aria-label="Instagram" target="_blank">
+                {% render 'icon', icon: 'instagram', size: 18 %}
+              </a></li>
+            {%- endif -%}
+            {%- if tt_url != blank -%}
+              <li><a class="litpet-footer__social" href="{{ tt_url }}" rel="noopener" aria-label="TikTok" target="_blank">
+                {% render 'icon', icon: 'tiktok', size: 18 %}
+              </a></li>
+            {%- endif -%}
+            {%- if li_url != blank -%}
+              <li><a class="litpet-footer__social" href="{{ li_url }}" rel="noopener" aria-label="LinkedIn" target="_blank">
+                {% render 'icon', icon: 'linkedin', size: 18 %}
+              </a></li>
+            {%- endif -%}
+            {%- if fb_url != blank -%}
+              <li><a class="litpet-footer__social" href="{{ fb_url }}" rel="noopener" aria-label="Facebook" target="_blank">
+                {% render 'icon', icon: 'facebook', size: 18 %}
+              </a></li>
+            {%- endif -%}
+            {%- if yt_url != blank -%}
+              <li><a class="litpet-footer__social" href="{{ yt_url }}" rel="noopener" aria-label="YouTube" target="_blank">
+                {% render 'icon', icon: 'youtube', size: 18 %}
+              </a></li>
+            {%- endif -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} Column 2 — Shop {%- endcomment -%}
+      <div class="litpet-footer__col">
+        <button type="button" class="litpet-footer__heading" aria-expanded="false" aria-controls="footer-shop-{{ section.id }}" data-footer-acc>
+          {{ section.settings.shop_heading | default: 'Shop' }}
+          {% render 'footer-chevron' %}
+        </button>
+        <ul class="litpet-footer__list" id="footer-shop-{{ section.id }}">
+          {%- if shop_menu.links.size > 0 -%}
+            {%- for link in shop_menu.links -%}
+              <li><a class="litpet-footer__link" href="{{ link.url }}">{{ link.title }}</a></li>
+            {%- endfor -%}
+          {%- else -%}
+            <li><a class="litpet-footer__link" href="{{ routes.all_products_collection_url }}">All Products</a></li>
+            <li><a class="litpet-footer__link" href="{{ routes.collections_url | append: '/meaty-mix-1' }}">Meaty Mix Range</a></li>
+            <li><a class="litpet-footer__link" href="{{ routes.collections_url | append: '/pawsitive-calm' }}">Pawsitive Calm</a></li>
+            <li><a class="litpet-footer__link" href="{{ pages.ingredients.url | default: '/pages/ingredients' }}">Our Ingredients</a></li>
+          {%- endif -%}
+        </ul>
+      </div>
+
+      {%- comment -%} Column 3 — About {%- endcomment -%}
+      <div class="litpet-footer__col">
+        <button type="button" class="litpet-footer__heading" aria-expanded="false" aria-controls="footer-about-{{ section.id }}" data-footer-acc>
+          {{ section.settings.about_heading | default: 'About' }}
+          {% render 'footer-chevron' %}
+        </button>
+        <ul class="litpet-footer__list" id="footer-about-{{ section.id }}">
+          {%- if about_menu.links.size > 0 -%}
+            {%- for link in about_menu.links -%}
+              <li><a class="litpet-footer__link" href="{{ link.url }}">{{ link.title }}</a></li>
+            {%- endfor -%}
+          {%- else -%}
+            <li><a class="litpet-footer__link" href="{{ pages.about.url | default: '/pages/about' }}">About Us</a></li>
+            <li><a class="litpet-footer__link" href="{{ pages.how-it-works.url | default: '/pages/how-it-works' }}">How It Works</a></li>
+            <li><a class="litpet-footer__link" href="{{ pages.team.url | default: '/pages/team' }}">Our Team</a></li>
+            <li><a class="litpet-footer__link" href="{{ blogs.news.url | default: '/blogs/news' }}">Blog</a></li>
+          {%- endif -%}
+        </ul>
+      </div>
+
+      {%- comment -%} Column 4 — Support + Legal: separate accordion rows on mobile, stacked column on desktop {%- endcomment -%}
+      <div class="litpet-footer__col">
+        <button type="button" class="litpet-footer__heading" aria-expanded="false" aria-controls="footer-support-{{ section.id }}" data-footer-acc>
+          {{ section.settings.support_heading | default: 'Support' }}
+          {% render 'footer-chevron' %}
+        </button>
+        <ul class="litpet-footer__list" id="footer-support-{{ section.id }}">
+          {%- if support_menu.links.size > 0 -%}
+            {%- for link in support_menu.links -%}
+              <li><a class="litpet-footer__link" href="{{ link.url }}">{{ link.title }}</a></li>
+            {%- endfor -%}
+          {%- else -%}
+            <li><a class="litpet-footer__link" href="{{ pages.dmi-tool.url | default: '/pages/dmi-tool' }}">Doggy DMI Tool</a></li>
+            <li><a class="litpet-footer__link" href="{{ pages.contact.url | default: '/pages/contact' }}">Contact Us</a></li>
+            <li><a class="litpet-footer__link" href="{{ pages['faqs-litpet'].url | default: '/pages/faqs-litpet' }}">FAQs</a></li>
+          {%- endif -%}
+        </ul>
+
+        <button type="button" class="litpet-footer__heading litpet-footer__heading--spaced" aria-expanded="false" aria-controls="footer-legal-{{ section.id }}" data-footer-acc>
+          {{ section.settings.legal_heading | default: 'Legal' }}
+          {% render 'footer-chevron' %}
+        </button>
+        <ul class="litpet-footer__list" id="footer-legal-{{ section.id }}">
+          {%- if legal_menu.links.size > 0 -%}
+            {%- for link in legal_menu.links -%}
+              <li><a class="litpet-footer__link" href="{{ link.url }}">{{ link.title }}</a></li>
+            {%- endfor -%}
+          {%- else -%}
+            <li><a class="litpet-footer__link" href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">Privacy Policy</a></li>
+            <li><a class="litpet-footer__link" href="{{ shop.terms_of_service.url | default: '/policies/terms-of-service' }}">Terms of Service</a></li>
+            <li><a class="litpet-footer__link" href="{{ shop.refund_policy.url | default: '/policies/refund-policy' }}">Returns Policy</a></li>
+          {%- endif -%}
+        </ul>
+      </div>
+
+    </div>
+
+    {%- comment -%} PIF member badge — centered {%- endcomment -%}
+    {%- if show_pif -%}
+      <div class="litpet-footer__pif">
+        <p class="litpet-small litpet-muted">{{ section.settings.pif_label | default: 'Proud member of the' }}</p>
+        {%- if pif_image != blank -%}
+          {{ pif_image | image_url: width: 320 | image_tag:
+            loading: 'lazy', width: 160, alt: 'PIF Member 2026 — Pet Industry Federation',
+            class: 'litpet-footer__pif-img' }}
+        {%- else -%}
+          <img src="{{ 'pif-member-2026.webp' | asset_url }}" width="160" height="auto"
+            loading="lazy" alt="PIF Member 2026 — Pet Industry Federation"
+            class="litpet-footer__pif-img">
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Cert badges row {%- endcomment -%}
+    {%- if show_certs -%}
+      <ul class="litpet-footer__certs" aria-label="Certifications">
+        {%- assign certs = 'gmp,vet,uk,eco' | split: ',' -%}
+        {%- capture cert_labels_raw -%}{{ section.settings.cert_label_1 | default: 'GMP Certified' }},{{ section.settings.cert_label_2 | default: 'Vet Approved' }},{{ section.settings.cert_label_3 | default: 'UK Made' }},{{ section.settings.cert_label_4 | default: 'Eco Friendly' }}{%- endcapture -%}
+        {%- assign cert_labels = cert_labels_raw | split: ',' -%}
+        {%- for slug in certs -%}
+          {%- assign idx = forloop.index0 -%}
+          <li>
+            <span class="footer-cert-button" aria-label="{{ cert_labels[idx] }}">
+              <span
+                class="footer-cert-icon"
+                style="--cert-mask: url('{{ 'cert-' | append: slug | append: '.png' | asset_url }}');"
+                aria-hidden="true"
+              ></span>
+              <span class="litpet-small">{{ cert_labels[idx] }}</span>
+            </span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- comment -%} Payment icons row {%- endcomment -%}
+    {%- if show_payment -%}
+      <ul class="litpet-footer__payments" aria-label="Accepted payment methods">
+        {%- assign pays = 'visa,mastercard,amex,paypal,applepay,googlepay' | split: ',' -%}
+        {%- assign pay_labels = 'Visa,Mastercard,American Express,PayPal,Apple Pay,Google Pay' | split: ',' -%}
+        {%- for slug in pays -%}
+          {%- assign idx = forloop.index0 -%}
+          <li>
+            <span class="litpet-footer__payment" aria-label="{{ pay_labels[idx] }}">
+              <img src="{{ 'payment-' | append: slug | append: '.svg' | asset_url }}"
+                width="32" alt="{{ pay_labels[idx] }}" loading="lazy">
+            </span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    <div class="litpet-footer__legal">
+      <p>{{ copyright }}</p>
+    </div>
+  </div>
+</footer>
+
+{%- comment -%} Mobile accordion toggle — desktop buttons are non-interactive via CSS pointer-events {%- endcomment -%}
+<script>
+  (function () {
+    var root = document.getElementById('shopify-section-{{ section.id }}');
+    if (!root) return;
+    var mq = window.matchMedia('(max-width: 639px)');
+    root.querySelectorAll('[data-footer-acc]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!mq.matches) return;
+        var expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!expanded));
+      });
+    });
+  })();
+</script>
+
+{%- stylesheet -%}
+.litpet-footer__logo { max-width: 140px; height: auto; margin: 0 0 var(--space-3); }
+.litpet-footer__pif  { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); margin-top: var(--space-8); }
+.litpet-footer__pif-img { max-width: 180px; height: auto; }
+.litpet-footer__heading--spaced { margin-top: var(--space-6); }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "header", "content": "Brand block" },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Tagline (fallback)",
+      "info": "Falls back to global Logo & favicon → Brand tagline."
+    },
+
+    { "type": "header", "content": "Link columns" },
+    {
+      "type": "text",
+      "id": "shop_heading",
+      "label": "Shop column heading",
+      "default": "Shop"
+    },
+    {
+      "type": "link_list",
+      "id": "shop_menu",
+      "label": "Shop column"
+    },
+    {
+      "type": "text",
+      "id": "about_heading",
+      "label": "About column heading",
+      "default": "About"
+    },
+    {
+      "type": "link_list",
+      "id": "about_menu",
+      "label": "About column"
+    },
+    {
+      "type": "text",
+      "id": "support_heading",
+      "label": "Support column heading",
+      "default": "Support"
+    },
+    {
+      "type": "link_list",
+      "id": "support_menu",
+      "label": "Support column"
+    },
+    {
+      "type": "text",
+      "id": "legal_heading",
+      "label": "Legal column heading",
+      "default": "Legal"
+    },
+    {
+      "type": "link_list",
+      "id": "legal_menu",
+      "label": "Legal column"
+    },
+
+    { "type": "header", "content": "Badges & icons" },
+    {
+      "type": "checkbox",
+      "id": "show_certs",
+      "label": "Show certification badges (GMP, Vet, UK, Eco)",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cert_label_1",
+      "label": "Cert badge 1 label",
+      "default": "GMP Certified"
+    },
+    {
+      "type": "text",
+      "id": "cert_label_2",
+      "label": "Cert badge 2 label",
+      "default": "Vet Approved"
+    },
+    {
+      "type": "text",
+      "id": "cert_label_3",
+      "label": "Cert badge 3 label",
+      "default": "UK Made"
+    },
+    {
+      "type": "text",
+      "id": "cert_label_4",
+      "label": "Cert badge 4 label",
+      "default": "Eco Friendly"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment",
+      "label": "Show payment method icons",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pif",
+      "label": "Show PIF Member badge",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "pif_badge",
+      "label": "PIF badge image override"
+    },
+    {
+      "type": "text",
+      "id": "pif_label",
+      "label": "PIF badge lead text",
+      "default": "Proud member of the"
+    }
+  ]
+}
+{% endschema %}

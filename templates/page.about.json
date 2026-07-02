@@ -1,0 +1,297 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "eyebrow": "About Us",
+        "heading": "Pets Illuminate Our Lives!",
+        "heading_accent": "",
+        "subheading": "<p>We respond with natural, reassuring, and scientifically based nutritional plans, aiming to enhance the quality and length of life for both humans and pets. This fosters a lasting ideal relationship between pets and owners.</p><p>Thus, LitPet was born.</p><p><em>Healthy Nutrition, Lifelong Companion.</em></p>",
+        "bg_style": "warm-gray",
+        "align": "left",
+        "image_asset": "about-hero-panel.webp",
+        "image_asset_mobile": "",
+        "media_layout": "overlay",
+        "logo_asset": "litpet-logo-white.png",
+        "card": true,
+        "footer_line1": "Nature Knows",
+        "footer_line2": "Patience Grows",
+        "cta1_label": "",
+        "cta1_url": "",
+        "cta2_label": "",
+        "cta2_url": ""
+      }
+    },
+    "philosophy": {
+      "type": "content-split",
+      "settings": {
+        "eyebrow": "Philosophy",
+        "heading": "Western or Eastern? Both.",
+        "heading_accent": "",
+        "body": "<p>Choosing between Eastern and Western wellness is a false dilemma. At LitPet, we believe the ultimate path to longevity lies in their harmony. We combine ancient botanical wisdom (Yin) with biomedical precision (Yang) to treat the root cause of health issues while ensuring fast-acting results.</p>",
+        "quote": "",
+        "quote_attr": "",
+        "cta_label": "",
+        "cta_url": "",
+        "image_asset": "about-yinyang-botanical.webp",
+        "image_ratio": "square",
+        "image_side": "right",
+        "mobile_image_first": true,
+        "bg_style": "warm-gray"
+      }
+    },
+    "founder": {
+      "type": "content-split",
+      "settings": {
+        "eyebrow": "Our Origin",
+        "heading": "Born from Loss. Built for Longevity.",
+        "heading_accent": "",
+        "body": "<p>Founder Stephen was inspired to launch the brand after losing his British Shorthair cat, Kung Hey, to a condition triggered by chronic, unaddressed stress — a realization that opened his eyes to a significant gap in the pet industry's focus on surface symptoms over root causes.</p><p>Today, LitPet transcends traditional supplements to offer a bio-wellness lifestyle that bridges Eastern herbal wisdom with modern veterinary science, prioritizing long-term prevention, emotional balance, and intentional care so that pets don't just survive, but truly thrive.</p>",
+        "quote": "",
+        "quote_attr": "",
+        "cta_label": "",
+        "cta_url": "",
+        "image_asset": "founder-cat-kung-hey.webp",
+        "image_ratio": "landscape",
+        "image_side": "left",
+        "mobile_image_first": false,
+        "bg_style": "warm-gray"
+      }
+    },
+    "rd-labs": {
+      "type": "content-accordion",
+      "blocks": {
+        "lab1": {
+          "type": "item",
+          "settings": {
+            "title": "「Innovation Lab」",
+            "content": "<p>LitPet has an R&D team in London and Hong Kong. It uses biopharmaceutical technology to examine the integration of academic research and Chinese herbal medicine, aiming to enhance bodily functions and maintain optimal health. We collaborate with top professors from institutions like Oxford, Cambridge, and Johns Hopkins University to research the health needs of pets. By collecting and analyzing vast amounts of clinical data, they deliver reliable nutritional solutions to pet families across Asia and Europe. Additionally, through the advanced LitPet Net cooperation system, we promote collaboration among bioscience professionals and encourage partnerships in the life sciences sector within Greater China.</p>"
+          }
+        },
+        "lab2": {
+          "type": "item",
+          "settings": {
+            "title": "「Co-Creation Lab」",
+            "content": "<p>Promoting a sustainable lifestyle for pets and their owners, this open co-creation platform invites partners from various fields to share their ideas through planned creative works, exhibitions, community events, and other diverse formats.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "lab1",
+        "lab2"
+      ],
+      "settings": {
+        "eyebrow": "R&D",
+        "heading": "1 Experiment, 2 Labs",
+        "body": "",
+        "layout": "split",
+        "bg_style": "white",
+        "panel_style": "brown"
+      }
+    },
+    "advisors": {
+      "type": "content-cards",
+      "blocks": {
+        "a2": {
+          "type": "card",
+          "settings": {
+            "icon": "check",
+            "image_asset": "duncan-houston.webp",
+            "title": "Dr Duncan Houston",
+            "subtitle": "Veterinary Science from the University of Sydney",
+            "body": "As LitPet's veterinary product advisor, Dr Duncan Houston brings extensive expertise in animal welfare and veterinary care. A University of Sydney graduate in Veterinary Science, he supports product development at LitPet while fostering for Cat Rescue 901 and Kitten Addiction, and contributes to wildlife protection through his veterinary work at WIRES Inc."
+          }
+        },
+        "a3": {
+          "type": "card",
+          "settings": {
+            "icon": "check",
+            "image_asset": "ling-peixue.webp",
+            "title": "Ling Peixue",
+            "subtitle": "Member of the International Eurasian Academy of Sciences",
+            "body": "Member of the International Eurasian Academy of Sciences and known as the Father of Hyaluronic Acid in China, Ling Peixue guides LitPet's product team in applying hyaluronic acid to develop high-quality functional nutrition for pets across all life stages."
+          }
+        }
+      },
+      "block_order": [
+        "a2",
+        "a3"
+      ],
+      "settings": {
+        "eyebrow": "Our Experts",
+        "heading": "Scientific Advisors",
+        "body": "",
+        "card_style": "person-large",
+        "columns": "2",
+        "bg_style": "warm-gray"
+      }
+    },
+    "sustainability": {
+      "type": "content-cards",
+      "blocks": {
+        "s1": {
+          "type": "card",
+          "settings": {
+            "icon": "check",
+            "image_asset": "",
+            "title": "Long-Term Nutrition",
+            "subtitle": "",
+            "body": "Nurturing pet health through the balance of yin and yang for lifelong vitality."
+          }
+        },
+        "s2": {
+          "type": "card",
+          "settings": {
+            "icon": "check",
+            "image_asset": "",
+            "title": "Sustainable Sourcing",
+            "subtitle": "",
+            "body": "Renewable, eco-friendly ingredients chosen to protect ecosystems."
+          }
+        },
+        "s3": {
+          "type": "card",
+          "settings": {
+            "icon": "check",
+            "image_asset": "",
+            "title": "Shared Benefits",
+            "subtitle": "",
+            "body": "Fostering harmony by supporting animal welfare initiatives worldwide."
+          }
+        },
+        "s4": {
+          "type": "card",
+          "settings": {
+            "icon": "check",
+            "image_asset": "",
+            "title": "Inspirational Co-Creation",
+            "subtitle": "",
+            "body": "Reviving Eastern culture through herbal wisdom in modern pet nutrition."
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "settings": {
+        "eyebrow": "Sustainability",
+        "heading": "4 Sustainable Explorations",
+        "body": "A holistic vision: nurturing long-term pet health, sourcing renewable ingredients, supporting animal welfare, and reviving Eastern herbal wisdom.",
+        "card_style": "numbered",
+        "columns": "4",
+        "bg_style": "white"
+      }
+    },
+    "ctos": {
+      "type": "content-cards",
+      "blocks": {
+        "c1": {
+          "type": "card",
+          "settings": {
+            "icon": "check",
+            "image_asset": "mimi-cto.webp",
+            "title": "MiMi",
+            "subtitle": "",
+            "body": "Found shivering in a midnight rainstorm with a broken leg, MiMi was rescued by our founder and given a month of life-saving treatment. Now a lively and energetic survivor, she serves as the first member of our Chief Tasting Officer team. MiMi leads our critical palatability testing, ensuring every LitPet meal pouch is as delicious as it is scientifically advanced."
+          }
+        },
+        "c2": {
+          "type": "card",
+          "settings": {
+            "icon": "check",
+            "image_asset": "mochi-cto.webp",
+            "title": "Mochi",
+            "subtitle": "",
+            "body": "Mochi is the most discerning member of our Chief Tasting Officer team. At three years old, his notorious 'snack thief' habits make him famously picky. His high standards are now our secret weapon; ensuring our bio-wellness pouches satisfy even the most selective palates."
+          }
+        },
+        "c3": {
+          "type": "card",
+          "settings": {
+            "icon": "check",
+            "image_asset": "faye-cto.webp",
+            "title": "Faye",
+            "subtitle": "",
+            "body": "Faye is Mochi's twin sister. Abandoned at a vet clinic and treated inhumanely, she was rescued and welcomed home. Known for her incredible jumping ability and sweet spirit, Faye's recovery embodies our mission of restorative, intentional care."
+          }
+        },
+        "c4": {
+          "type": "card",
+          "settings": {
+            "icon": "check",
+            "image_asset": "doudou-cto.webp",
+            "title": "Dou Dou",
+            "subtitle": "",
+            "body": "DouDou, a six-year-old Poodle and the Founder's constant companion, successfully navigated joint surgery for a congenital patellar dislocation. He now stands as a healthy, thriving example of the mobility and vitality we strive to provide for every pet."
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "settings": {
+        "eyebrow": "The Team",
+        "heading": "Meet the CTOs",
+        "body": "Discover the story of Chief Tasting Officers behind our brand.",
+        "card_style": "person-large",
+        "columns": "4",
+        "bg_style": "warm-gray"
+      }
+    },
+    "contact": {
+      "type": "contact-form",
+      "settings": {
+        "heading": "Can't find what you need?",
+        "intro": "Contact our Customer Service Team",
+        "email": "",
+        "email_sub": "For orders, subscriptions and general questions.",
+        "response_time": "Within 1 working day",
+        "hours": "",
+        "location": "United Kingdom",
+        "location_sub": "Formulated and shipped from the UK.",
+        "form_heading": "Send us a message",
+        "submit_label": "Send message",
+        "success_message": "Message sent — we'll be in touch within 1 working day.",
+        "bg_style": "cream"
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "heading_default": "Join the LitPet family.",
+        "body_default": "Subscribe for exclusive access to offers, health tips, and more.",
+        "placeholder": "Enter your email",
+        "btn_idle": "Subscribe",
+        "heading_success": "Join our community",
+        "body_success": "Get exclusive discounts, early access to new LitPet products, events and much more!",
+        "confirmation": "Thanks! You are now subscribed to our email newsletter!"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "philosophy",
+    "founder",
+    "rd-labs",
+    "advisors",
+    "sustainability",
+    "ctos",
+    "contact",
+    "newsletter"
+  ]
+}

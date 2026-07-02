@@ -1,0 +1,75 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "health-need",
+      "blocks": {
+        "hero": {
+          "type": "hero",
+          "settings": {
+            "back_text": "Back to shop",
+            "back_url": "/collections/all",
+            "icon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/></svg>",
+            "title": "Calming & Anxiety for cats",
+            "subtitle": "Gentle, daily calm for sensitive cats",
+            "body": "<p>Cats are creatures of habit — vet visits, new environments, visitors or another pet can quickly trigger stress, hiding or over-grooming.</p><p>Our calming paste pairs Lactium® with L-Theanine and bovine colostrum for gentle, daily calm — easy to give straight from the tube, with no drowsiness.</p>",
+            "btn1_text": "Shop Products",
+            "btn1_url": "#products",
+            "btn2_text": "",
+            "btn2_url": ""
+          }
+        },
+        "signs": {
+          "type": "signs",
+          "settings": {
+            "heading": "Signs to Watch For in cats",
+            "items": "Hiding more than usual or avoiding family\nOver-grooming, hair pulling or bald patches\nSpraying or toileting outside the litter tray\nHissing, swatting or flinching at sounds\nReduced appetite during change or travel"
+          }
+        },
+        "products": {
+          "type": "products",
+          "settings": {
+            "heading": "Recommended Products",
+            "subhead": "Vet-formulated supplements specifically chosen to support calming & anxiety in cats.",
+            "product_1": "pawsitive-calm-meaty-mix-paste-for-cats-dogs",
+            "badge_1": "",
+            "blurb_1": "Tasty calming paste for vet visits, travel and everyday reassurance.",
+            "product_2": "",
+            "badge_2": "",
+            "blurb_2": ""
+          }
+        },
+        "why": {
+          "type": "why",
+          "settings": {
+            "heading": "Why Choose LitPet?",
+            "t1": "Vet-Formulated",
+            "d1": "Formulated to support your cat's wellbeing with veterinary-grade ingredients.",
+            "t2": "Natural Ingredients",
+            "d2": "Evidence-based botanicals and nutrients — no fillers, no nasties.",
+            "t3": "Fast Delivery",
+            "d3": "Free UK shipping on orders over £30. Delivered to your door in 2–3 days."
+          }
+        }
+      },
+      "block_order": [
+        "hero",
+        "signs",
+        "products",
+        "why"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
